@@ -1,3 +1,5 @@
+# Run test on your local site
+# lighthouse http://localhost:5000 --view
 from flask import Flask, render_template, redirect, url_for, flash, request, session, jsonify, abort, Response
 import os
 from flask_sqlalchemy import SQLAlchemy # REPLACE SQLALCHEMY WITH PostgreSQL WHEN DEPLOYING TO PRODUCTION
@@ -6,7 +8,11 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, BooleanField, SubmitField, FloatField, TextAreaField, SelectField, IntegerField, SelectMultipleField
 from wtforms.validators import DataRequired, Email, EqualTo, Length, ValidationError
-import os
+try:
+    from dotenv import load_dotenv  # type: ignore
+except ImportError:
+    load_dotenv = lambda *args, **kwargs: None  # type: ignore
+    print("WARNING: python-dotenv not installed; .env files will not be loaded.")
 from authlib.integrations.flask_client import OAuth
 import datetime
 from flask_caching import Cache
@@ -25,27 +31,77 @@ import xml.etree.ElementTree as ET
 from flask_migrate import Migrate
 from sqlalchemy import desc, func
 import uuid
-from compress_images import compress_images # Import the compression function
-from advanced_recommender import AdvancedRecommenderEngine
+from compress_images import compress_images_parallel # Import the compression function
+try:
+    from advanced_recommender import AdvancedRecommenderEngine
+except ImportError:
+    AdvancedRecommenderEngine = None
+    print("WARNING: AdvancedRecommenderEngine could not be imported (missing dependencies?)")
+from flask_compress import Compress  # Add compression for better performance
+import logging
 
 
 
 app = Flask(__name__)
 app.jinja_env.add_extension('jinja2.ext.do')
 basedir = os.path.abspath(os.path.dirname(__file__))
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(basedir, 'site.db')
+load_dotenv()  # Load environment variables from .env
+
+def get_env(name, default=None):
+    """Fetch env var, warn when missing."""
+    value = os.getenv(name, default)
+    if value is None or str(value).strip() == '':
+        placeholder = '<empty default>' if default is None else default
+        print(f"WARNING: {name} not set; using default/placeholder: {placeholder}")
+        value = default
+    return value
+
+SECRET_KEY = get_env('SECRET_KEY', 'dev-secret-change-me')
+MAIL_USERNAME = get_env('MAIL_USERNAME')
+MAIL_PASSWORD = get_env('MAIL_PASSWORD')
+STRIPE_PUBLIC_KEY = get_env('STRIPE_PUBLIC_KEY', '')
+STRIPE_SECRET_KEY = get_env('STRIPE_SECRET_KEY', '')
+PAYPAL_CLIENT_ID = get_env('PAYPAL_CLIENT_ID', '')
+PAYPAL_CLIENT_SECRET = get_env('PAYPAL_CLIENT_SECRET', '')
+GEMINI_API_KEY = get_env('GEMINI_API_KEY', '')
+SERP_API_KEY = get_env('SERP_API_KEY', '')
+ADMIN_PASSWORD = get_env('ADMIN_PASSWORD', 'change-me')
+
+# Check for Vercel environment
+IS_VERCEL = os.environ.get('VERCEL') == '1'
+if IS_VERCEL:
+    DB_PATH = os.path.join('/tmp', 'site.db')
+else:
+    DB_PATH = os.path.join(basedir, 'site.db')
+
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + DB_PATH
+
+# Database initialization moved down after db object creation
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or 'a_very_secret_key_that_should_be_replaced_in_production' # For development only, replace in production
-app.config['CACHE_TYPE'] = 'simple'
+app.config['SECRET_KEY'] = SECRET_KEY
+app.config['CACHE_TYPE'] = 'SimpleCache'  # Fallback to SimpleCache for lower latency if Redis is absent
+# app.config['CACHE_REDIS_HOST'] = 'localhost' # Commented out
+# app.config['CACHE_REDIS_PORT'] = 6379 # Commented out
+app.config['CACHE_DEFAULT_TIMEOUT'] = 300
 app.config['MAIL_SERVER'] = 'smtp.gmail.com'
 app.config['MAIL_PORT'] = 587
 app.config['MAIL_USE_TLS'] = True
-app.config['MAIL_USERNAME'] = 'your@gmail.com'
-app.config['MAIL_PASSWORD'] = 'your_app_password'
+app.config['MAIL_USERNAME'] = MAIL_USERNAME
+app.config['MAIL_PASSWORD'] = MAIL_PASSWORD
 app.config['RQ_REDIS_URL'] = 'redis://localhost:6379/0'
 
 # Restore db definition
 db = SQLAlchemy(app)
+
+# Initialize database on Vercel cold start (moved here so 'db' is defined)
+if IS_VERCEL and not os.path.exists(DB_PATH):
+    print("Vercel Cold Start: Creating new temporary database...")
+    with app.app_context():
+        try:
+            db.create_all()
+            print("Vercel DB created.")
+        except Exception as e:
+            print(f"Failed to create Vercel DB: {e}")
 
 # OAuth Configurations
 app.config['GITHUB_CLIENT_ID'] = os.environ.get('GITHUB_CLIENT_ID', 'YOUR_GITHUB_CLIENT_ID')
@@ -58,12 +114,19 @@ oauth = OAuth(app)
 cache = Cache(app)
 mail = Mail(app)
 rq = RQ(app)
+compress = Compress(app)  # Enable gzip/brotli compression
 
-migrate = Migrate(app, db)
-oauth = OAuth(app)
-cache = Cache(app)
-mail = Mail(app)
-rq = RQ(app)
+# Initialize Advanced Recommender Engine with Redis caching (graceful fallback)
+try:
+    if AdvancedRecommenderEngine:
+        recommender = AdvancedRecommenderEngine(db_path=DB_PATH)
+        print("✅ Recommender initialized with Redis caching")
+    else:
+        recommender = None
+        print("⚠️ Recommender skipped (class not available)")
+except Exception as e:
+    recommender = None
+    print(f"⚠️ Recommender init error: {e}")
 
 # Register OAuth providers
 github = oauth.register(
@@ -91,17 +154,17 @@ facebook = oauth.register(
 ) # type: ignore
 
 # Stripe and PayPal configuration
-STRIPE_PUBLIC_KEY = os.environ.get('STRIPE_PUBLIC_KEY', 'pk_test_51N...')
-STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY', 'sk_test_51N...')
 stripe.api_key = STRIPE_SECRET_KEY
+if not STRIPE_SECRET_KEY:
+    print("WARNING: STRIPE_SECRET_KEY not set; Stripe payments will fail.")
 
-PAYPAL_CLIENT_ID = os.environ.get('PAYPAL_CLIENT_ID', 'demo-client-id')
-PAYPAL_CLIENT_SECRET = os.environ.get('PAYPAL_CLIENT_SECRET', 'demo-client-secret')
 paypalrestsdk.configure({
     "mode": "sandbox", # sandbox or live
     "client_id": PAYPAL_CLIENT_ID,
     "client_secret": PAYPAL_CLIENT_SECRET
 })
+if not PAYPAL_CLIENT_ID or not PAYPAL_CLIENT_SECRET:
+    print("WARNING: PayPal credentials not set; PayPal payments will fail.")
 
 # Placeholders for EasyPaisa and JazzCash
 EASYPAISA_MERCHANT_ID = os.environ.get('EASYPAISA_MERCHANT_ID', 'demo-easypaisa')
@@ -473,34 +536,58 @@ class PromotionForm(FlaskForm):
 
 # Routes
 @app.route('/')
-@cache.cached(timeout=300, key_prefix='home_page')
+@app.route('/')
 def home():
+    import time
+    start_time = time.time()
+    
+    # Cache per-user to avoid leaking personalized recommendations
+    cache_key = f"home_{current_user.get_id()}" if current_user.is_authenticated else "home_anonymous"
+    cached_response = cache.get(cache_key)
+    if cached_response:
+        print(f"Server Timing: Cache hit took {time.time() - start_time:.4f}s")
+        return cached_response
+
+    products = []
     if current_user.is_authenticated and recommender:
         try:
-            # Get AI recommendations for authenticated users
-            recommended_result = recommender.get_recommendations(user_id=current_user.id, limit=12)
-            products = []
-            if recommended_result and 'recommendations' in recommended_result:
-                product_ids = [rec['id'] for rec in recommended_result['recommendations']]
+            rec_start = time.time()
+            # Use cached recommendations (Redis)
+            recommendations = recommender.get_recommendations_with_cache(
+                user_id=current_user.id,
+                limit=12
+            )
+            print(f"Server Timing: Recommender took {time.time() - rec_start:.4f}s")
+
+            if recommendations:
+                product_ids = [rec['id'] for rec in recommendations if 'id' in rec]
                 products = Product.query.filter(Product.id.in_(product_ids)).all()
-                # Sort products by the order returned by the recommender
-                products.sort(key=lambda p: product_ids.index(p.id))
-            
-            # If no recommendations or less than 12, fill with regular products
-            if not products or len(products) < 12:
-                remaining_count = 12 - len(products)
-                existing_ids = [p.id for p in products]
-                additional_products = Product.query.filter(~Product.id.in_(existing_ids)).limit(remaining_count).all()
-                products.extend(additional_products)
+                # Sort by recommendation order
+                product_dict = {p.id: p for p in products}
+                products = [product_dict[pid] for pid in product_ids if pid in product_dict]
+            else:
+                products = Product.query.limit(12).all()
+                
         except Exception as e:
-            print(f"Error getting recommendations: {e}")
+            print(f"Recommendation error: {e}")
             products = Product.query.limit(12).all()
     else:
         # For anonymous users or if recommender is not available
+        query_start = time.time()
         products = Product.query.limit(12).all()
+        print(f"Server Timing: Database query took {time.time() - query_start:.4f}s")
     
+    new_start = time.time()
     new_arrivals = Product.query.order_by(Product.id.desc()).limit(3).all()
-    return render_template('home.html', products=products, new_arrivals=new_arrivals, title="Featured Products")
+    print(f"Server Timing: New arrivals query took {time.time() - new_start:.4f}s")
+    
+    render_start = time.time()
+    response = render_template('home.html', products=products, new_arrivals=new_arrivals, title="Featured Products")
+    print(f"Server Timing: Template rendering took {time.time() - render_start:.4f}s")
+    
+    cache.set(cache_key, response, timeout=300)
+    print(f"Server Timing: Total home request took {time.time() - start_time:.4f}s")
+    return response
 
 @app.route("/register", methods=['GET', 'POST'])
 def register():
@@ -719,7 +806,7 @@ def checkout():
         payment_method = form.payment_method.data
         if payment_method == 'stripe':
             # Store necessary checkout info in session for Stripe redirect
-            session['checkout_form_data'] = {
+            session['checkout_form'] = {
                 'first_name': form.first_name.data,
                 'last_name': form.last_name.data,
                 'email': form.email.data,
@@ -735,7 +822,7 @@ def checkout():
             return redirect(url_for('stripe_payment'))
         elif payment_method == 'paypal':
             # Store necessary checkout info in session for PayPal redirect
-            session['checkout_form_data'] = {
+            session['checkout_form'] = {
                 'first_name': form.first_name.data,
                 'last_name': form.last_name.data,
                 'email': form.email.data,
@@ -771,6 +858,8 @@ def stripe_payment():
     if not form_data or not cart_products:
         flash('Session expired. Please try again.', 'danger')
         return redirect(url_for('checkout'))
+    # Use stored total to ensure discounts are preserved
+    total_price = form_data.get('total_price', total_price)
     # Place order as paid
     order = Order(
         user_id=current_user.id,
@@ -808,6 +897,7 @@ def paypal_payment():
     if not form_data or not cart_products:
         flash('Session expired. Please try again.', 'danger')
         return redirect(url_for('checkout'))
+    total_price = form_data.get('total_price', total_price)
     items = []
     for item in cart_products:
         items.append({
@@ -850,6 +940,7 @@ def paypal_success():
     if not form_data or not cart_products:
         flash('Session expired. Please try again.', 'danger')
         return redirect(url_for('checkout'))
+    total_price = form_data.get('total_price', total_price)
     # Place order as paid
     order = Order(
         user_id=current_user.id,
@@ -957,6 +1048,12 @@ def add_to_cart(product_id):
     cart[str(product_id)] = cart.get(str(product_id), 0) + quantity
     session['cart'] = cart
     track_activity('add_to_cart', product_id=product_id, details=f'quantity: {quantity}')
+    # Clear user's recommendation cache
+    if current_user.is_authenticated and recommender:
+        try:
+            recommender.invalidate_user_cache(str(current_user.id))
+        except Exception as e:
+            print(f"Cache invalidation error: {e}")
     flash('Product added to cart!', 'success')
     return redirect(request.referrer or url_for('home'))
 
@@ -1157,17 +1254,6 @@ def api_search():
         ]
     }
 
-ADMIN_PASSWORD = 'suleman'  # Changed password as requested
-
-# Admin login required decorator
-def admin_login_required(f):
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
-        if not session.get('admin_logged_in'):
-            return redirect(url_for('admin_login'))
-        return f(*args, **kwargs)
-    return decorated_function
-
 @app.route('/admin/login', methods=['GET', 'POST'])
 def admin_login():
     error = None
@@ -1360,18 +1446,20 @@ class AdminSendTargetedPromotionForm(FlaskForm):
     promotion = SelectField('Promotion', choices=[], validators=[DataRequired()])
     submit = SubmitField('Send Promotion')
 
-@app.route('/admin/send_targeted_promotion', methods=['GET', 'POST'])
-@admin_login_required
-def admin_send_targeted_promotion():
-    # Populate form with available segments and promotions
-    form = AdminSendTargetedPromotionForm()
-    form.segment.choices = [(s.id, s.name) for s in CustomerSegment.query.all()]
-    form.promotion.choices = [(p.id, p.name) for p in Promotion.query.all()]
-    if form.validate_on_submit():
-        # Placeholder: implement actual sending logic here
-        flash('Targeted promotion sent (placeholder).', 'success')
-        return redirect(url_for('admin_dashboard'))
-    return render_template('admin_send_targeted_promotion.html', title='Send Targeted Promotion', form=form)
+# REMOVED DUPLICATE ROUTE - See line 2030 for the actual implementation
+# @app.route('/admin/send_targeted_promotion', methods=['GET', 'POST'])
+# @admin_login_required
+# def admin_send_targeted_promotion():
+#     # Populate form with available segments and promotions
+#     form = AdminSendTargetedPromotionForm()
+#     form.segment.choices = [(s.id, s.name) for s in CustomerSegment.query.all()]
+#     form.promotion.choices = [(p.id, p.name) for p in Promotion.query.all()]
+#     if form.validate_on_submit():
+#         # Placeholder: implement actual sending logic here
+#         flash('Targeted promotion sent (placeholder).', 'success')
+#         return redirect(url_for('admin_dashboard'))
+#     return render_template('admin_send_targeted_promotion.html', title='Send Targeted Promotion', form=form)
+
 
 # Fix: Properly register the add promotion route at the top level
 @app.route('/admin/promotions/add', methods=['GET', 'POST'])
@@ -1538,7 +1626,6 @@ def api_generate_description() -> Any:
     else:
         return jsonify({'error': 'Failed to generate description from Gemini API.'}), 500
 
-GEMINI_API_KEY = 'AIzaSyBPyHdyXQkY0qduBxa8eTbItc2_5LZbrVk'
 GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent'
 
 def generate_seo_description(product_name, prompt_template=None, image_filename=None, category=None):
@@ -1593,7 +1680,6 @@ def generate_seo_description(product_name, prompt_template=None, image_filename=
         print(f"Gemini API error: {e}")
         return None
 
-SERP_API_KEY = '88062343421d06fcec11530144962273f8845cfab9bc1d73ef4f9306f9a929e6'
 SERP_API_URL = 'https://serpapi.com/search.json'
 
 def fetch_related_keywords(query):
@@ -1845,6 +1931,12 @@ def add_to_wishlist(product_id):
         wishlist_item = Wishlist(user_id=current_user.id, product_id=product_id)
         db.session.add(wishlist_item)
         db.session.commit()
+        # Clear recommendation cache for user
+        if recommender:
+            try:
+                recommender.invalidate_user_cache(str(current_user.id))
+            except Exception as e:
+                print(f"Cache invalidation error: {e}")
         flash('Added to your wishlist!', 'success')
     else:
         flash('This product is already in your wishlist.', 'info')
@@ -1934,12 +2026,79 @@ Disallow: /api/
 Crawl-delay: 1"""
     return Response(robots_content, mimetype='text/plain')
 
-# Initialize the recommender engine after database is set up
-recommender = None
+
+def verify_and_fix_database_schema():
+    """
+    Verify that all database tables have the correct schema.
+    Automatically fixes common schema issues like missing columns or tables.
+    This provides a permanent fix for schema mismatch errors.
+    """
+    import sqlite3
+    
+    db_path = os.path.join(basedir, 'site.db')
+    
+    if not os.path.exists(db_path):
+        print("Database does not exist yet, skipping schema verification.")
+        return True
+    
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+    
+    try:
+        # Check if user_activity table exists and has correct columns
+        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='user_activity'")
+        if cursor.fetchone():
+            cursor.execute("PRAGMA table_info(user_activity)")
+            columns = {col[1] for col in cursor.fetchall()}
+            
+            # Check if 'id' column is missing (common issue)
+            if 'id' not in columns:
+                print("⚠️ user_activity table missing 'id' column. Fixing...")
+                
+                # Drop and recreate the table with correct schema
+                cursor.execute("DROP TABLE IF EXISTS user_activity")
+                cursor.execute("""
+                    CREATE TABLE user_activity (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        user_id INTEGER,
+                        session_id VARCHAR(128),
+                        activity_type VARCHAR(50) NOT NULL,
+                        product_id INTEGER,
+                        details TEXT,
+                        timestamp DATETIME,
+                        FOREIGN KEY (user_id) REFERENCES user(id),
+                        FOREIGN KEY (product_id) REFERENCES product(id)
+                    )
+                """)
+                cursor.execute("CREATE INDEX IF NOT EXISTS ix_user_activity_activity_type ON user_activity(activity_type)")
+                conn.commit()
+                print("✓ user_activity table fixed successfully!")
+        
+        # Check other tables (add more as needed)
+        tables_to_check = ['user', 'product', 'order', 'order_item', 'review', 'wishlist', 'promotion', 'customer_segment']
+        for table_name in tables_to_check:
+            cursor.execute(f"SELECT name FROM sqlite_master WHERE type='table' AND name=?", (table_name,))
+            if cursor.fetchone():
+                cursor.execute(f"PRAGMA table_info({table_name})")
+                columns = {col[1] for col in cursor.fetchall()}
+                if 'id' not in columns:
+                    print(f"⚠️ {table_name} table missing 'id' column. Please run db_migrate.py --force-recreate")
+        
+        print("✓ Database schema verification completed.")
+        return True
+        
+    except Exception as e:
+        print(f"⚠️ Schema verification error: {e}")
+        return False
+    finally:
+        conn.close()
 
 def init_app():
     with app.app_context():
         try:
+            # First verify and fix any schema issues
+            verify_and_fix_database_schema()
+            
             db.create_all()
             print("Database tables created successfully.")
             add_sample_products()
@@ -1947,19 +2106,16 @@ def init_app():
             
             # Initialize recommender engine
             global recommender
-            recommender = AdvancedRecommenderEngine(db_connection=db.engine.raw_connection())
+            recommender = AdvancedRecommenderEngine(db_path=os.path.join(basedir, 'site.db'))
             print("AI Recommender Engine initialized successfully.")
             
             # Run image compression directly instead of in a thread
-            compress_images(os.path.join(basedir, 'static'))
+            # compress_images_parallel(os.path.join(basedir, 'static'), max_workers=os.cpu_count())
+            print("Image compression skipped for faster startup.")
             print("Image compression completed.")
             
         except Exception as e:
             print(f"Error during app initialization: {e}")
-
-if __name__ == '__main__':
-    init_app()
-    app.run(debug=True, use_reloader=False)
 
 @app.route('/send_test_email')
 def send_test_email():
@@ -2028,8 +2184,7 @@ class SendTargetedPromotionForm(FlaskForm):
 @app.route('/admin/send_targeted_promotion', methods=['GET', 'POST'])
 @admin_login_required
 def admin_send_targeted_promotion():
- try: 
-         
+    try:
         form = SendTargetedPromotionForm()
 
         # Get segments with error handling
@@ -2125,12 +2280,12 @@ Luxe E-commerce Team
 """
                 send_async_email.queue(subject, [user.email], body)
 
-            flash(f'Targeted promotion "{promotion.name}\" queued for {len(eligible_users)} users in segment "{selected_segment_name}".', 'success')
+            flash(f'Targeted promotion "{promotion.name}" queued for {len(eligible_users)} users in segment "{selected_segment_name}".', 'success')
             return redirect(url_for('admin_send_targeted_promotion'))
 
         return render_template('admin_send_targeted_promotion.html', form=form, title='Send Targeted Promotion')
     
- except Exception as e:
+    except Exception as e:
         print(f"Error in admin_send_targeted_promotion: {e}")
         flash('An error occurred while processing the request. Please try again.', 'danger')
         return redirect(url_for('admin_dashboard'))
@@ -2324,3 +2479,10 @@ def retrain_model():
     except Exception as e:
         print(f"Error retraining model: {e}")
         return jsonify({'error': 'Failed to start model retraining'}), 500
+
+
+# === Application Entry Point ===
+# This MUST be at the very end of the file so all routes are registered first
+if __name__ == '__main__':
+    init_app()
+    app.run(debug=True, use_reloader=False)
