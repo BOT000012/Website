@@ -33,3 +33,5 @@ build/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+site.db
