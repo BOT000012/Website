@@ -31,7 +31,11 @@ import xml.etree.ElementTree as ET
 from flask_migrate import Migrate
 from sqlalchemy import desc, func
 import uuid
-from compress_images import compress_images_parallel # Import the compression function
+try:
+    from compress_images import compress_images_parallel # Import the compression function
+except ImportError:
+    compress_images_parallel = None
+    print("WARNING: compress_images_parallel could not be imported.")
 try:
     from advanced_recommender import AdvancedRecommenderEngine
 except ImportError:
