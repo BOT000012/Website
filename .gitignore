@@ -1,0 +1,35 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Environment variables
+.env
+
+# Databases
+*.db
+*.sqlite3
+site.db
+
+# Model files and large artifacts
+*.h5
+models/
+daemon_data/images/
+daemon_data/*.csv
+
+# Python packaging
+dist/
+build/
+*.egg-info/
+
+# Editor and OS files
+.vscode/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store

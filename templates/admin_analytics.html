@@ -1,0 +1,158 @@
+{% extends "layout.html" %}
+
+{% block title %}Admin Analytics - Luxe E-commerce{% endblock %}
+
+{% block content %}
+<div class="px-4 md:px-10 lg:px-20 py-5 bg-[#11221f] text-white">
+    <div class="max-w-7xl mx-auto">
+        <h1 class="text-3xl font-bold mb-6">User Activity Analytics</h1>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-[#1A2D2A] p-6 rounded-lg">
+                <h2 class="text-lg font-semibold text-gray-300">Total Activities</h2>
+                <p class="text-3xl font-bold text-teal-400">{{ recent_activities.total }}</p>
+            </div>
+            <div class="bg-[#1A2D2A] p-6 rounded-lg">
+                <h2 class="text-lg font-semibold text-gray-300">Product Views</h2>
+                <p class="text-3xl font-bold text-teal-400">{{ activity_counts.get('view_product', 0) }}</p>
+            </div>
+            <div class="bg-[#1A2D2A] p-6 rounded-lg">
+                <h2 class="text-lg font-semibold text-gray-300">Searches</h2>
+                <p class="text-3xl font-bold text-teal-400">{{ activity_counts.get('search', 0) }}</p>
+            </div>
+            <div class="bg-[#1A2D2A] p-6 rounded-lg">
+                <h2 class="text-lg font-semibold text-gray-300">Added to Cart</h2>
+                <p class="text-3xl font-bold text-teal-400">{{ activity_counts.get('add_to_cart', 0) }}</p>
+            </div>
+        </div>
+
+        <!-- Customer Segments Overview -->
+        <div class="bg-[#1A2D2A] p-6 rounded-lg mb-8">
+            <h2 class="text-xl font-bold mb-4">Customer Segments Overview</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-[#11221f] p-4 rounded-lg flex flex-col items-center">
+                    <span class="text-2xl font-bold text-teal-400">{{ all_users_count }}</span>
+                    <span class="text-gray-300 mt-1">All Users</span>
+                </div>
+                <div class="bg-[#11221f] p-4 rounded-lg flex flex-col items-center">
+                    <span class="text-2xl font-bold text-teal-400">{{ high_value_customer_count }}</span>
+                    <span class="text-gray-300 mt-1">High-Value Customers</span>
+                </div>
+                <div class="bg-[#11221f] p-4 rounded-lg flex flex-col items-center">
+                    <span class="text-2xl font-bold text-teal-400">{{ new_customers_count }}</span>
+                    <span class="text-gray-300 mt-1">New Customers (Last 7 Days)</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: Recent Activity -->
+            <div class="lg:col-span-2 bg-[#1A2D2A] p-6 rounded-lg">
+                <h2 class="text-xl font-bold mb-4">Recent Activities</h2>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-left">
+                        <thead class="bg-[#11221f]">
+                            <tr>
+                                <th class="p-3">User</th>
+                                <th class="p-3">Activity</th>
+                                <th class="p-3">Details</th>
+                                <th class="p-3">Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for activity in recent_activities.items %}
+                            <tr class="border-t border-gray-700">
+                                <td class="p-3">{{ activity.user.username if activity.user else 'Anonymous' }} ({{activity.session_id[-6:]}})</td>
+                                <td class="p-3"><span class="bg-teal-900 text-teal-300 text-xs font-medium mr-2 px-2.5 py-0.5 rounded">{{ activity.activity_type }}</span></td>
+                                <td class="p-3 truncate max-w-xs">
+                                    {% if activity.product %}
+                                        <a href="{{ url_for('product_detail', product_id=activity.product.id) }}" class="text-teal-400 hover:underline">{{ activity.product.name }}</a>
+                                    {% else %}
+                                        {{ activity.details or 'N/A' }}
+                                    {% endif %}
+                                </td>
+                                <td class="p-3 text-sm text-gray-400">{{ activity.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="flex justify-center mt-6">
+                    <nav aria-label="Page navigation">
+                        <ul class="inline-flex items-center -space-x-px">
+                            {% if recent_activities.has_prev %}
+                            <li><a href="{{ url_for('admin_analytics', page=recent_activities.prev_num) }}" class="py-2 px-3 ml-0 leading-tight text-gray-400 bg-[#11221f] rounded-l-lg border border-gray-700 hover:bg-gray-600 hover:text-white">Previous</a></li>
+                            {% endif %}
+                            
+                            {% for page_num in recent_activities.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                                {% if page_num %}
+                                    {% if recent_activities.page == page_num %}
+                                    <li><a href="#" aria-current="page" class="z-10 py-2 px-3 leading-tight text-white bg-[#10a285] border border-[#10a285] hover:bg-teal-600">{{ page_num }}</a></li>
+                                    {% else %}
+                                    <li><a href="{{ url_for('admin_analytics', page=page_num) }}" class="py-2 px-3 leading-tight text-gray-400 bg-[#11221f] border border-gray-700 hover:bg-gray-600 hover:text-white">{{ page_num }}</a></li>
+                                    {% endif %}
+                                {% else %}
+                                    <li><span class="py-2 px-3 leading-tight text-gray-400 bg-[#11221f] border border-gray-700">…</span></li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if recent_activities.has_next %}
+                            <li><a href="{{ url_for('admin_analytics', page=recent_activities.next_num) }}" class="py-2 px-3 leading-tight text-gray-400 bg-[#11221f] rounded-r-lg border border-gray-700 hover:bg-gray-600 hover:text-white">Next</a></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Right Column: Top Products & Searches -->
+            <div class="space-y-8">
+                <div class="bg-[#1A2D2A] p-6 rounded-lg">
+                    <h2 class="text-xl font-bold mb-4">Top Viewed Products</h2>
+                    <ul>
+                        {% for product, view_count in top_products %}
+                        <li class="flex justify-between items-center py-2 border-b border-gray-700">
+                            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="text-teal-400 hover:underline">{{ product.name }}</a>
+                            <span class="font-semibold">{{ view_count }} views</span>
+                        </li>
+                        {% else %}
+                        <li>No product views tracked yet.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="bg-[#1A2D2A] p-6 rounded-lg">
+                    <h2 class="text-xl font-bold mb-4">Top Search Terms</h2>
+                    <ul>
+                        {% for term, search_count in top_searches %}
+                        <li class="flex justify-between items-center py-2 border-b border-gray-700">
+                            <span>"{{ term }}"</span>
+                            <span class="font-semibold">{{ search_count }} times</span>
+                        </li>
+                        {% else %}
+                        <li>No searches tracked yet.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Most Active Users -->
+                <div class="bg-[#1A2D2A] p-6 rounded-lg">
+                    <h2 class="text-xl font-bold mb-4">Most Active Users</h2>
+                    <ul>
+                        {% for user, activity_count in most_active_users %}
+                        <li class="flex justify-between items-center py-2 border-b border-gray-700">
+                            <span>{{ user.username }}</span>
+                            <span class="font-semibold">{{ activity_count }} activities</span>
+                        </li>
+                        {% else %}
+                        <li>No user activity tracked yet.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

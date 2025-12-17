@@ -1,0 +1,55 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ title }} - Luxe E-commerce{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 bg-[#11221f] rounded-lg shadow-2xl text-white">
+    <h1 class="text-3xl font-semibold mb-6">{{ title }}</h1>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div id="admin-flash-messages" class="fixed top-4 right-4 z-50 flex flex-col gap-2">
+        {% for category, message in messages %}
+          <div class="relative px-4 py-2 rounded-lg shadow-lg border-2 transition-opacity duration-500
+                      {% if category == 'success' %}bg-[#10a285] border-[#10a285] text-white
+                      {% elif category == 'info' %}bg-[#244740] border-[#10a285] text-[#10a285]
+                      {% elif category == 'danger' %}bg-red-600 border-red-400 text-white
+                      {% else %}bg-[#1a2f2c] border-[#244740] text-white{% endif %}">
+            <span>{{ message }}</span>
+            <button onclick="this.parentElement.style.display='none'" class="absolute top-1 right-2 text-lg font-bold text-white/70 hover:text-white">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+      <script>
+        setTimeout(function() {
+          var el = document.getElementById('admin-flash-messages');
+          if (el) el.style.opacity = 0;
+        }, 4000);
+      </script>
+    {% endif %}
+    {% endwith %}
+
+    <div class="bg-[#1A2D2A] shadow-md rounded-lg p-6">
+        <form method="POST" action="">
+            {{ form.hidden_tag() }}
+            <div class="mb-4">
+                {{ form.name.label(class="block text-white text-sm font-bold mb-2") }}
+                {{ form.name(class="shadow appearance-none border border-gray-700 rounded w-full py-2 px-3 bg-[#11221f] text-white leading-tight focus:outline-none focus:shadow-outline") }}
+                {% for error in form.name.errors %}
+                    <p class="text-red-400 text-xs italic">{{ error }}</p>
+                {% endfor %}
+            </div>
+            <div class="mb-4">
+                {{ form.description.label(class="block text-white text-sm font-bold mb-2") }}
+                {{ form.description(class="shadow appearance-none border border-gray-700 rounded w-full py-2 px-3 bg-[#11221f] text-white leading-tight focus:outline-none focus:shadow-outline h-32") }}
+                {% for error in form.description.errors %}
+                    <p class="text-red-400 text-xs italic">{{ error }}</p>
+                {% endfor %}
+            </div>
+            <div class="flex items-center justify-between">
+                {{ form.submit(class="bg-[#10a285] hover:bg-[#0e8c6c] text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline") }}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %} 

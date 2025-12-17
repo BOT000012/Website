@@ -1,0 +1,56 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ title }} - Luxe E-commerce{% endblock %}
+
+{% block content %}
+<div class="px-4 md:px-8 lg:px-16 py-5">
+  <div class="max-w-7xl mx-auto">
+    <h1 class="text-3xl font-bold text-white mb-6">{{ title }}</h1>
+    
+    <div class="flex justify-center flex-wrap gap-4 mb-8">
+      <a href="{{ url_for('sale') }}" class="text-white px-4 py-2 rounded-lg {{ 'bg-teal-600' if not selected_category else 'bg-gray-700 hover:bg-gray-600' }} transition-colors duration-300">All</a>
+      {% for category in categories %}
+        <a href="{{ url_for('sale', category_name=category) }}" class="text-white px-4 py-2 rounded-lg {{ 'bg-teal-600' if selected_category == category else 'bg-gray-700 hover:bg-gray-600' }} transition-colors duration-300">{{ category.capitalize() }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      {% if products %}
+        {% for product in products %}
+        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="group flex flex-col gap-3 pb-3 bg-[#1A2D2A] p-4 rounded-lg hover:scale-105 transition-transform duration-300 relative">
+          {% if product.on_sale %}
+            <div class="absolute top-3 right-3 bg-gradient-to-r from-red-500 to-red-600 text-white text-xs font-bold px-3 py-1 rounded-full z-10">
+              {{ product.discount_percent }}% OFF
+            </div>
+          {% endif %}
+          <div class="w-full aspect-square bg-[#11221f] rounded-xl overflow-hidden">
+            <img src="{{ url_for('static', filename=product.image_url1) }}" alt="{{ product.name }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+          </div>
+          <div>
+            <p class="text-white text-base font-medium leading-normal truncate group-hover:text-[#10a285]">{{ product.name }}</p>
+            <p class="text-[#92c8be] text-sm font-normal leading-normal h-10 overflow-hidden">{{ product.description }}</p>
+            <div class="flex items-center justify-between mt-2">
+                {% if product.on_sale %}
+                <div>
+                    <p class="text-gray-400 text-sm font-normal leading-normal line-through">${{ "%.2f"|format(product.original_price) }}</p>
+                    <p class="text-white text-lg font-semibold leading-normal">${{ "%.2f"|format(product.price) }}</p>
+                </div>
+                {% else %}
+                    <p class="text-white text-lg font-semibold leading-normal">${{ "%.2f"|format(product.price) }}</p>
+                {% endif %}
+                <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="post">
+                    <button type="submit" class="p-2 rounded-full bg-teal-500 text-white hover:bg-teal-600 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path></svg>
+                    </button>
+                </form>
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      {% else %}
+        <p class="text-white col-span-full">There are no products currently on sale.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %} 

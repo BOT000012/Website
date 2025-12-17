@@ -1,0 +1,98 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ title }} - Luxe E-commerce{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 bg-[#11221f] rounded-lg shadow-2xl text-white">
+    <h1 class="text-3xl font-semibold mb-6">{{ title }}</h1>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div id="admin-flash-messages" class="fixed top-4 right-4 z-50 flex flex-col gap-2">
+        {% for category, message in messages %}
+          <div class="relative px-4 py-2 rounded-lg shadow-lg border-2 transition-opacity duration-500
+                      {% if category == 'success' %}bg-[#10a285] border-[#10a285] text-white
+                      {% elif category == 'info' %}bg-[#244740] border-[#10a285] text-[#10a285]
+                      {% elif category == 'danger' %}bg-red-600 border-red-400 text-white
+                      {% else %}bg-[#1a2f2c] border-[#244740] text-white{% endif %}">
+            <span>{{ message }}</span>
+            <button onclick="this.parentElement.style.display='none'" class="absolute top-1 right-2 text-lg font-bold text-white/70 hover:text-white">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+      <script>
+        setTimeout(function() {
+          var el = document.getElementById('admin-flash-messages');
+          if (el) el.style.opacity = 0;
+        }, 4000);
+      </script>
+    {% endif %}
+    {% endwith %}
+
+    <div class="bg-[#1A2D2A] shadow-md rounded-lg p-6">
+        <form method="POST" action="">
+            {{ form.hidden_tag() }}
+            <div class="mb-4">
+                {{ form.name.label(class="block text-white text-sm font-medium mb-2") }}
+                {{ form.name(class="mt-1 block w-full border border-gray-700 rounded-md shadow-sm py-2 px-3 bg-[#11221f] text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm") }}
+                {% for error in form.name.errors %}
+                    <p class="text-red-400 text-xs italic">{{ error }}</p>
+                {% endfor %}
+            </div>
+            <div class="mb-4">
+                {{ form.code.label(class="block text-white text-sm font-medium mb-2") }}
+                <!-- DEBUG: PROMO CODE FIELD SHOULD BE BELOW THIS LINE -->
+                {{ form.code(class="mt-1 block w-full border border-gray-700 rounded-md shadow-sm py-2 px-3 bg-[#11221f] text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm") }}
+                {% for error in form.code.errors %}
+                    <p class="text-red-400 text-xs italic">{{ error }}</p>
+                {% endfor %}
+            </div>
+            <div class="mb-4">
+                {{ form.discount_percentage.label(class="block text-white text-sm font-medium mb-2") }}
+                {{ form.discount_percentage(class="mt-1 block w-full border border-gray-700 rounded-md shadow-sm py-2 px-3 bg-[#11221f] text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm") }}
+                {% for error in form.discount_percentage.errors %}
+                    <p class="text-red-400 text-xs italic">{{ error }}</p>
+                {% endfor %}
+            </div>
+            <div class="mb-4">
+                {{ form.valid_from.label(class="block text-white text-sm font-medium mb-2") }}
+                {{ form.valid_from(class="mt-1 block w-full border border-gray-700 rounded-md shadow-sm py-2 px-3 bg-[#11221f] text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm", type="date") }}
+                {% for error in form.valid_from.errors %}
+                    <p class="text-red-400 text-xs italic">{{ error }}</p>
+                {% endfor %}
+            </div>
+            <div class="mb-4">
+                {{ form.valid_until.label(class="block text-white text-sm font-medium mb-2") }}
+                {{ form.valid_until(class="mt-1 block w-full border border-gray-700 rounded-md shadow-sm py-2 px-3 bg-[#11221f] text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm", type="date") }}
+                {% for error in form.valid_until.errors %}
+                    <p class="text-red-400 text-xs italic">{{ error }}</p>
+                {% endfor %}
+            </div>
+            <div class="mb-4">
+                {{ form.minimum_order_value.label(class="block text-white text-sm font-medium mb-2") }}
+                {{ form.minimum_order_value(class="mt-1 block w-full border border-gray-700 rounded-md shadow-sm py-2 px-3 bg-[#11221f] text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm") }}
+                {% for error in form.minimum_order_value.errors %}
+                    <p class="text-red-400 text-xs italic">{{ error }}</p>
+                {% endfor %}
+            </div>
+            <div class="mb-4">
+                {{ form.restricted_payment_methods.label(class="block text-white text-sm font-medium mb-2") }}
+                {{ form.restricted_payment_methods(class="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-700 bg-[#11221f] text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md h-32") }}
+                {% for error in form.restricted_payment_methods.errors %}
+                    <p class="text-red-400 text-xs italic">{{ error }}</p>
+                {% endfor %}
+            </div>
+            <div class="mb-4 flex items-center">
+                {{ form.is_active(class="focus:ring-indigo-500 h-4 w-4 text-teal-400 border-gray-700 rounded") }}
+                {{ form.is_active.label(class="ml-2 block text-white text-sm") }}
+                {% for error in form.is_active.errors %}
+                    <p class="text-red-400 text-xs italic">{{ error }}</p>
+                {% endfor %}
+            </div>
+            <div class="flex items-center justify-between">
+                {{ form.submit(class="bg-[#10a285] hover:bg-[#0e8c6c] text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline") }}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %} 

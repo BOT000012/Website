@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Luxe E-commerce</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
+    <link rel="stylesheet" href="https://cdn.tailwindcss.com?plugins=forms,container-queries">
+    <style>
+      body {
+        background: #11221f;
+        font-family: 'Plus Jakarta Sans', 'Noto Sans', sans-serif;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        /* Subtle pattern */
+        background-image: radial-gradient(rgba(16,162,133,0.08) 1px, transparent 1px), radial-gradient(rgba(36,71,64,0.12) 1px, transparent 1px);
+        background-size: 40px 40px, 80px 80px;
+        background-position: 0 0, 20px 20px;
+      }
+    </style>
+</head>
+<body>
+  <div class="flex w-full min-h-screen items-center justify-center">
+    <div class="bg-[#1a2f2c] p-10 rounded-2xl shadow-2xl w-full max-w-md flex flex-col items-center gap-6 border border-[#244740]">
+      <h2 class="text-3xl font-extrabold text-white mb-2 tracking-tight text-center">Admin Login</h2>
+      <p class="text-[#92c8be] text-center mb-4">Enter the admin password to access the dashboard.</p>
+      {% if error %}
+        <div class="mb-4 p-3 rounded bg-red-600 text-white w-full text-center">{{ error }}</div>
+      {% endif %}
+      <form method="POST" action="{{ url_for('admin_login') }}" class="w-full flex flex-col gap-4">
+        <input type="password" name="password" placeholder="Admin Password" class="form-input px-4 py-3 rounded-xl bg-[#244740] text-white border-none focus:ring-2 focus:ring-[#10a285] focus:outline-none shadow placeholder:text-[#92c8be] w-full text-lg" required autofocus>
+        <button type="submit" class="w-full bg-[#10a285] text-white py-3 px-4 rounded-xl text-lg font-bold hover:bg-[#0e8c6c] transition-colors duration-200 shadow">Login</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html> 

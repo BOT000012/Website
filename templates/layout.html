@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+    <link
+      rel="stylesheet"
+      as="style"
+      onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900&amp;family=Plus+Jakarta+Sans%3Awght%40400%3B500%3B700%3B800"
+    />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <title>{% block title %}Luxe E-commerce{% endblock %}</title>
+    {% block styles %}{% endblock %}
+    {# Add any other global CSS or JS links here if needed in the future #}
+</head>
+<body>
+    <div
+      class="relative flex size-full min-h-screen flex-col bg-[#11221f] dark group/design-root overflow-x-hidden"
+      style='font-family: "Plus Jakarta Sans", "Noto Sans", sans-serif;'
+    >
+      <div class="layout-container flex h-full grow flex-col">
+        <!-- Promo Code Banner -->
+        <div class="bg-[#10a285] text-white text-center py-2 px-4">
+          <div class="flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd"></path>
+            </svg>
+            <span class="text-sm font-medium">Use code <strong>SAVE20</strong> for 20% off your first order!</span>
+            <button id="close-promo" class="ml-2 text-white hover:text-gray-200">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        
+        <header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-b-[#244740] px-4 md:px-10 py-3">
+          <div class="flex items-center gap-4 text-white">
+            <a href="{{ url_for('home') }}" class="flex items-center gap-4 text-white"> {# Link logo/brand to home #}
+              <div class="size-4">
+                <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M13.8261 17.4264C16.7203 18.1174 20.2244 18.5217 24 18.5217C27.7756 18.5217 31.2797 18.1174 34.1739 17.4264C36.9144 16.7722 39.9967 15.2331 41.3563 14.1648L24.8486 40.6391C24.4571 41.267 23.5429 41.267 23.1514 40.6391L6.64374 14.1648C8.00331 15.2331 11.0856 16.7722 13.8261 17.4264Z"
+                    fill="currentColor"
+                  ></path>
+                  <path
+                    fill-rule="evenodd"
+                    clip-rule="evenodd"
+                    d="M39.998 12.236C39.9944 12.2537 39.9875 12.2845 39.9748 12.3294C39.9436 12.4399 39.8949 12.5741 39.8346 12.7175C39.8168 12.7597 39.7989 12.8007 39.7813 12.8398C38.5103 13.7113 35.9788 14.9393 33.7095 15.4811C30.9875 16.131 27.6413 16.5217 24 16.5217C20.3587 16.5217 17.0125 16.131 14.2905 15.4811C12.0012 14.9346 9.44505 13.6897 8.18538 12.8168C8.17384 12.7925 8.16216 12.767 8.15052 12.7408C8.09919 12.6249 8.05721 12.5114 8.02977 12.411C8.00356 12.3152 8.00039 12.2667 8.00004 12.2612C8.00004 12.261 8 12.2607 8.00004 12.2612C8.00004 12.2359 8.0104 11.9233 8.68485 11.3686C9.34546 10.8254 10.4222 10.2469 11.9291 9.72276C14.9242 8.68098 19.1919 8 24 8C28.8081 8 33.0758 8.68098 36.0709 9.72276C37.5778 10.2469 38.6545 10.8254 39.3151 11.3686C39.9006 11.8501 39.9857 12.1489 39.998 12.236ZM4.95178 15.2312L21.4543 41.6973C22.6288 43.5809 25.3712 43.5809 26.5457 41.6973L43.0534 15.223C43.0709 15.1948 43.0878 15.1662 43.104 15.1371L41.3563 14.1648C43.104 15.1371 43.1038 15.1374 43.104 15.1371L43.1051 15.135L43.1065 15.1325L43.1101 15.1261L43.1199 15.1082C43.1276 15.094 43.1377 15.0754 43.1497 15.0527C43.1738 15.0075 43.2062 14.9455 43.244 14.8701C43.319 14.7208 43.4196 14.511 43.5217 14.2683C43.6901 13.8679 44 13.0689 44 12.2609C44 10.5573 43.003 9.22254 41.8558 8.2791C40.6947 7.32427 39.1354 6.55361 37.385 5.94477C33.8654 4.72057 29.133 4 24 4C18.867 4 14.1346 4.72057 10.615 5.94478C8.86463 6.55361 7.30529 7.32428 6.14419 8.27911C4.99695 9.22255 3.99999 10.5573 3.99999 12.2609C3.99999 13.1275 4.29264 13.9078 4.49321 14.3607C4.60375 14.6102 4.71348 14.8196 4.79687 14.9689C4.83898 15.0444 4.87547 15.1065 4.9035 15.1529C4.91754 15.1762 4.92954 15.1957 4.93916 15.2111L4.94662 15.223L4.95178 15.2312ZM35.9868 18.996L24 38.22L12.0131 18.996C12.4661 19.1391 12.9179 19.2658 13.3617 19.3718C16.4281 20.1039 20.0901 20.5217 24 20.5217C27.9099 20.5217 31.5719 20.1039 34.6383 19.3718C35.082 19.2658 35.5339 19.1391 35.9868 18.996Z"
+                    fill="currentColor"
+                  ></path>
+                </svg>
+              </div>
+              <h2 class="text-white text-lg font-bold leading-tight tracking-[-0.015em]">Luxe</h2>
+            </a>
+          </div>
+          <!-- Mobile Menu Button -->
+          <button id="mobile-menu-button" class="md:hidden text-white p-2">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+          </button>
+          
+          <div class="flex flex-1 justify-end gap-8">
+            <div class="hidden md:flex items-center gap-9">
+              <a href="{{ url_for('home') }}" class="text-white text-base font-medium leading-normal">Home</a>
+              <a href="{{ url_for('show_category', category_name='watches') }}" class="text-white text-base font-medium leading-normal">Watches</a>
+              <a href="{{ url_for('show_category', category_name='cosmetics') }}" class="text-white text-base font-medium leading-normal">Cosmetics</a>
+              <a href="{{ url_for('show_category', category_name='perfume') }}" class="text-white text-base font-medium leading-normal">Perfumes</a>
+              <a href="{{ url_for('new_arrivals') }}" class="text-white text-base font-medium leading-normal">New</a>
+              <a href="{{ url_for('sale') }}" class="text-white text-base font-medium leading-normal">Sale</a>
+            </div>
+            <div class="flex gap-2 items-center"> {# Added items-center for better alignment if text links are used #}
+              <form id="navbar-search-form" action="{{ url_for('search') }}" method="get" class="relative flex items-center mr-2 hidden md:flex">
+                <input id="navbar-search-input" type="text" name="q" placeholder="Search products..." class="form-input px-4 py-2 rounded-l-full bg-[#1a2f2c] text-white border-none focus:ring-2 focus:ring-[#10a285] focus:outline-none shadow-md placeholder:text-[#92c8be] w-56 transition-all duration-200" autocomplete="off" required>
+                <button type="submit" class="bg-[#10a285] text-white px-4 py-2 rounded-r-full flex items-center hover:bg-[#0e8c6c] transition-colors duration-200">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256">
+                    <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path>
+                  </svg>
+                </button>
+                <div id="navbar-search-results" class="absolute left-0 top-full mt-2 w-full z-50 bg-[#1a2f2c] rounded-xl shadow-lg border border-[#244740] hidden"></div>
+              </form>
+              
+              {# User Account Links/Button #}
+              {% if current_user.is_authenticated %}
+                <a href="{{ url_for('account') }}" class="hidden md:block text-white text-sm font-medium leading-normal px-2.5 py-2 rounded-xl hover:bg-[#244740]">Account</a>
+                <a href="{{ url_for('logout') }}" class="hidden md:block text-white text-sm font-medium leading-normal px-2.5 py-2 rounded-xl hover:bg-[#244740]">Logout</a>
+              {% else %}
+                <a href="{{ url_for('login') }}" class="hidden md:block text-white text-sm font-medium leading-normal px-2.5 py-2 rounded-xl hover:bg-[#244740]">Login</a>
+                <a href="{{ url_for('register') }}" class="hidden md:block text-white text-sm font-medium leading-normal px-2.5 py-2 rounded-xl hover:bg-[#244740]">Register</a>
+              {% endif %}
+              
+              <a href="{{ url_for('cart') }}" class="relative flex max-w-[480px] cursor-pointer items-center justify-center rounded-xl h-10 bg-[#244740] text-white gap-2 text-sm font-bold leading-normal tracking-[0.015em] min-w-0 px-2.5">
+                <div class="text-white" data-icon="ShoppingBag" data-size="20px" data-weight="regular">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256">
+                    <path
+                      d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200ZM176,88a48,48,0,0,1-96,0,8,8,0,0,1,16,0,32,32,0,0,0,64,0,8,8,0,0,1,16,0Z"
+                    ></path>
+                  </svg>
+                </div>
+                <span class="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white">{{ cart_count }}</span>
+              </a>
+              {% if current_user.is_authenticated %}
+                <a href="{{ url_for('wishlist') }}" class="relative flex max-w-[480px] cursor-pointer items-center justify-center rounded-xl h-10 bg-[#244740] text-white gap-2 text-sm font-bold leading-normal tracking-[0.015em] min-w-0 px-2.5">
+                  <div class="text-white" data-icon="Heart" data-size="20px" data-weight="regular">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256"><path d="M128,224a8,8,0,0,1-5.66-2.34C112.1,211.56,32,135.87,32,88A56,56,0,0,1,128,40a56,56,0,0,1,96,48c0,47.87-80.1,123.56-90.34,133.66A8,8,0,0,1,128,224Zm0-176A40,40,0,0,0,48,88c0,38.7,66.13,104.13,80,117.13C141.87,192.13,208,126.7,208,88A40,40,0,0,0,128,48Z"></path></svg>
+                  </div>
+                  <span class="hidden md:inline">Wishlist</span>
+                  {% if wishlist_items|length > 0 %}
+                    <span class="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#10a285] text-xs font-bold text-white">{{ wishlist_items|length }}</span>
+                  {% endif %}
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        </header>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden bg-[#1a2f2c] border-b border-[#244740] hidden">
+          <div class="px-4 py-2 space-y-1">
+            <!-- Mobile Search -->
+            <form action="{{ url_for('search') }}" method="get" class="relative flex items-center mb-4">
+              <input type="text" name="q" placeholder="Search products..." class="form-input px-4 py-2 rounded-l-full bg-[#11221f] text-white border-none focus:ring-2 focus:ring-[#10a285] focus:outline-none shadow-md placeholder:text-[#92c8be] w-full transition-all duration-200" autocomplete="off" required>
+              <button type="submit" class="bg-[#10a285] text-white px-4 py-2 rounded-r-full flex items-center hover:bg-[#0e8c6c] transition-colors duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256">
+                  <path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path>
+                </svg>
+              </button>
+            </form>
+            
+            <!-- Mobile Navigation Links -->
+            <a href="{{ url_for('home') }}" class="block px-4 py-3 text-white hover:bg-[#244740] rounded-lg transition-colors">Home</a>
+            <a href="{{ url_for('show_category', category_name='watches') }}" class="block px-4 py-3 text-white hover:bg-[#244740] rounded-lg transition-colors">Watches</a>
+            <a href="{{ url_for('show_category', category_name='cosmetics') }}" class="block px-4 py-3 text-white hover:bg-[#244740] rounded-lg transition-colors">Cosmetics</a>
+            <a href="{{ url_for('show_category', category_name='perfume') }}" class="block px-4 py-3 text-white hover:bg-[#244740] rounded-lg transition-colors">Perfumes</a>
+            <a href="{{ url_for('new_arrivals') }}" class="block px-4 py-3 text-white hover:bg-[#244740] rounded-lg transition-colors">New Arrivals</a>
+            <a href="{{ url_for('sale') }}" class="block px-4 py-3 text-white hover:bg-[#244740] rounded-lg transition-colors">Sale</a>
+            
+            <!-- Mobile Account Links -->
+            {% if current_user.is_authenticated %}
+              <a href="{{ url_for('account') }}" class="block px-4 py-3 text-white hover:bg-[#244740] rounded-lg transition-colors">Account</a>
+              <a href="{{ url_for('logout') }}" class="block px-4 py-3 text-white hover:bg-[#244740] rounded-lg transition-colors">Logout</a>
+            {% else %}
+              <a href="{{ url_for('login') }}" class="block px-4 py-3 text-white hover:bg-[#244740] rounded-lg transition-colors">Login</a>
+              <a href="{{ url_for('register') }}" class="block px-4 py-3 text-white hover:bg-[#244740] rounded-lg transition-colors">Register</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <main class="flex flex-1 justify-center py-5 pb-20 md:pb-5">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Mobile Bottom Navigation -->
+        <div class="md:hidden fixed bottom-0 left-0 right-0 bg-[#1a2f2c] border-t border-[#244740] z-50">
+          <div class="flex justify-around items-center py-2">
+            <a href="{{ url_for('home') }}" class="flex flex-col items-center p-2 text-white hover:text-[#10a285] transition-colors">
+              <svg class="w-6 h-6 mb-1" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"></path>
+              </svg>
+              <span class="text-xs">Home</span>
+            </a>
+            <a href="{{ url_for('show_category', category_name='watches') }}" class="flex flex-col items-center p-2 text-white hover:text-[#10a285] transition-colors">
+              <svg class="w-6 h-6 mb-1" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+              </svg>
+              <span class="text-xs">Watches</span>
+            </a>
+            <a href="{{ url_for('show_category', category_name='perfume') }}" class="flex flex-col items-center p-2 text-white hover:text-[#10a285] transition-colors">
+              <svg class="w-6 h-6 mb-1" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+              </svg>
+              <span class="text-xs">Perfumes</span>
+            </a>
+            <a href="{{ url_for('cart') }}" class="flex flex-col items-center p-2 text-white hover:text-[#10a285] transition-colors relative">
+              <svg class="w-6 h-6 mb-1" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"></path>
+              </svg>
+              <span class="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white">{{ cart_count }}</span>
+              <span class="text-xs">Cart</span>
+            </a>
+            {% if current_user.is_authenticated %}
+              <a href="{{ url_for('account') }}" class="flex flex-col items-center p-2 text-white hover:text-[#10a285] transition-colors">
+                <svg class="w-6 h-6 mb-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path>
+                </svg>
+                <span class="text-xs">Account</span>
+              </a>
+            {% else %}
+              <a href="{{ url_for('login') }}" class="flex flex-col items-center p-2 text-white hover:text-[#10a285] transition-colors">
+                <svg class="w-6 h-6 mb-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M3 3a1 1 0 011 1v12a1 1 0 11-2 0V4a1 1 0 011-1zm7.707 3.293a1 1 0 010 1.414L9.414 9H17a1 1 0 110 2H9.414l1.293 1.293a1 1 0 01-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                </svg>
+                <span class="text-xs">Login</span>
+              </a>
+            {% endif %}
+          </div>
+        </div>
+        
+        <footer class="text-center p-4 text-gray-400 text-sm mb-16 md:mb-0">
+            &copy; {{ current_year }} Luxe E-commerce
+        </footer>
+      </div>
+    </div>
+    {% block scripts %}
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        // Mobile menu toggle
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        if (mobileMenuButton && mobileMenu) {
+          mobileMenuButton.addEventListener('click', function() {
+            mobileMenu.classList.toggle('hidden');
+          });
+        }
+        
+        // Promo banner close functionality
+        const closePromoButton = document.getElementById('close-promo');
+        if (closePromoButton) {
+          closePromoButton.addEventListener('click', function() {
+            const promoBanner = this.closest('div');
+            if (promoBanner) {
+              promoBanner.parentElement.style.display = 'none';
+            }
+          });
+        }
+        
+        const input = document.getElementById('navbar-search-input');
+        const resultsBox = document.getElementById('navbar-search-results');
+        let controller = null;
+
+        input.addEventListener('input', async function() {
+          const query = input.value.trim();
+          if (controller) controller.abort();
+          if (!query) {
+            resultsBox.innerHTML = '';
+            resultsBox.classList.add('hidden');
+            return;
+          }
+          controller = new AbortController();
+          try {
+            const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal: controller.signal });
+            if (!res.ok) throw new Error('Network error');
+            const data = await res.json();
+            if (data.products.length === 0) {
+              resultsBox.innerHTML = '<div class="p-3 text-[#92c8be]">No products found.</div>';
+            } else {
+              resultsBox.innerHTML = data.products.map(product => `
+                <a href="${product.url}" class="block px-4 py-2 hover:bg-[#244740] rounded-xl transition-colors flex items-center gap-3">
+                  <img src="/static/${product.image_url}" alt="${product.name}" class="w-8 h-8 object-cover rounded-md">
+                  <span class="text-white font-medium">${product.name}</span>
+                  <span class="text-[#92c8be] text-xs ml-auto">${product.category}</span>
+                </a>
+              `).join('');
+            }
+            resultsBox.classList.remove('hidden');
+          } catch (e) {
+            if (e.name !== 'AbortError') {
+              resultsBox.innerHTML = '<div class="p-3 text-[#92c8be]">Error loading results.</div>';
+              resultsBox.classList.remove('hidden');
+            }
+          }
+        });
+        
+        // Show results on focus if there is content
+        input.addEventListener('focus', () => {
+          if (input.value.trim()) {
+            resultsBox.classList.remove('hidden');
+          }
+        });
+        
+        // Hide results when clicking outside
+        document.addEventListener('click', function(event) {
+          if (!input.contains(event.target) && !resultsBox.contains(event.target)) {
+            resultsBox.classList.add('hidden');
+          }
+        });
+        
+        // Update cart count after adding items
+        function updateCartCount() {
+          fetch('/api/cart/count')
+            .then(response => response.json())
+            .then(data => {
+              // Update both desktop and mobile cart count badges
+              const cartCountElements = document.querySelectorAll('span.absolute');
+              cartCountElements.forEach(element => {
+                // Only update cart count spans (those with red background)
+                if (element.classList.contains('bg-red-600')) {
+                  element.textContent = data.cart_count;
+                }
+              });
+            })
+            .catch(error => console.error('Error updating cart count:', error));
+        }
+        
+        // Initialize cart count update functionality (global function)
+        window.initializeCartUpdates = function() {
+          const addToCartForms = document.querySelectorAll('form[action*="add_to_cart"]');
+          addToCartForms.forEach(form => {
+            // Remove any existing event listeners to avoid duplicates
+            form.removeEventListener('submit', handleCartSubmit);
+            form.addEventListener('submit', handleCartSubmit);
+          });
+        };
+        
+        // Handle cart form submission
+        function handleCartSubmit(e) {
+          e.preventDefault();
+          const form = e.target;
+          const formData = new FormData(form);
+          
+          fetch(form.action, {
+            method: 'POST',
+            body: formData
+          })
+          .then(response => {
+            if (response.ok) {
+              updateCartCount();
+              // Show success message
+              const successDiv = document.createElement('div');
+              successDiv.className = 'fixed top-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg z-50';
+              successDiv.textContent = 'Product added to cart!';
+              document.body.appendChild(successDiv);
+              setTimeout(() => {
+                successDiv.remove();
+              }, 3000);
+            } else {
+              console.error('Error adding item to cart');
+            }
+          })
+          .catch(error => console.error('Error:', error));
+        }
+        
+        // Call initialization when page loads
+        window.initializeCartUpdates();
+      });
+    </script>
+    {% endblock %}
+</body>
+</html>

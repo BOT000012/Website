@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ title }} - Luxe E-commerce{% endblock %}
+
+{% block content %}
+<div class="px-4 md:px-40 flex flex-1 justify-center py-5">
+  <div class="layout-content-container flex flex-col max-w-[960px] flex-1">
+    <h2 class="text-white text-xl md:text-[28px] font-bold leading-tight tracking-[-0.015em] px-4 pb-3 pt-5 mb-4">{{ title }}</h2>
+
+    {% if products %}
+    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-4">
+      {% for product in products %}
+      <a href="{{ url_for('product_detail', product_id=product.id) }}" class="group flex flex-col gap-3 pb-3 bg-[#1A2D2A] p-4 rounded-lg transform transition-transform duration-300 hover:scale-105">
+        <div class="w-full aspect-square bg-[#11221f] rounded-xl overflow-hidden">
+          <img src="{{ url_for('static', filename=product.image_url1) }}" alt="{{ product.name }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+        </div>
+        <div>
+          <p class="text-white text-base font-medium leading-normal truncate group-hover:text-[#10a285]">{{ product.name }}</p>
+          <p class="text-[#92c8be] text-sm font-normal leading-normal h-10 overflow-hidden">{{ product.description }}</p>
+          <div class="flex items-center justify-between mt-2">
+            {% if product.on_sale %}
+            <div>
+              <p class="text-gray-400 text-sm font-normal leading-normal line-through">${{ "%.2f"|format(product.original_price) }}</p>
+              <p class="text-white text-lg font-semibold leading-normal">${{ "%.2f"|format(product.price) }}</p>
+            </div>
+            {% else %}
+            <p class="text-white text-lg font-semibold leading-normal">${{ "%.2f"|format(product.price) }}</p>
+            {% endif %}
+            <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="post">
+              <button type="submit" class="p-2 rounded-full bg-teal-500 text-white hover:bg-teal-600 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="p-4">
+      <p class="text-white text-center text-lg">No products found in the {{ category_name }} category yet. Check back soon!</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

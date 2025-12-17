@@ -1,0 +1,174 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ title }} - Luxe E-commerce{% endblock %}
+
+{% block content %}
+<div class="px-4 md:px-10 lg:px-20 flex flex-1 justify-center py-5">
+  <div class="layout-content-container flex flex-col lg:flex-row max-w-6xl w-full flex-1 gap-8">
+
+    <!-- Checkout Form -->
+    <div class="lg:w-2/3">
+      <!-- Promo Code Input -->
+      <div class="mb-6 bg-[#1A2D2A] p-4 rounded-xl">
+        <h4 class="text-white text-lg font-bold mb-3">Apply Promo Code</h4>
+        <form method="POST" action="{{ url_for('apply_promo') }}" id="promo-form">
+          <div class="flex gap-2">
+            <input type="text" name="promo_code" class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-white focus:outline-0 focus:ring-0 border-none bg-[#244740] focus:border-none h-10 placeholder:text-[#92c8be] p-3 text-base" placeholder="Enter promo code" value="{{ session.get('applied_promo_code', '') }}">
+            <button type="submit" class="bg-[#10a285] hover:bg-[#0e8c6c] text-white font-bold py-2 px-4 rounded-xl focus:outline-none focus:shadow-outline text-sm">Apply</button>
+            {% if applied_promotion %}
+              <form method="POST" action="{{ url_for('remove_promo') }}" style="display: inline;">
+                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-xl focus:outline-none focus:shadow-outline text-sm">Remove</button>
+              </form>
+            {% endif %}
+          </div>
+          {% if promo_code_error %}
+            <p class="text-red-400 text-xs italic mt-2">{{ promo_code_error }}</p>
+          {% endif %}
+        </form>
+      </div>
+      
+      <h2 class="text-white text-2xl font-bold mb-4">Shipping Information</h2>
+      <form method="POST" action="{{ url_for('checkout') }}" novalidate>
+        {{ form.hidden_tag() }} {# CSRF token #}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            {{ form.first_name.label(class="block text-white text-sm font-bold mb-2") }}
+            {{ form.first_name(class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-white focus:outline-0 focus:ring-0 border-none bg-[#244740] focus:border-none h-12 placeholder:text-[#92c8be] p-4 text-base", placeholder="Enter your first name") }}
+          </div>
+          <div>
+            {{ form.last_name.label(class="block text-white text-sm font-bold mb-2") }}
+            {{ form.last_name(class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-white focus:outline-0 focus:ring-0 border-none bg-[#244740] focus:border-none h-12 placeholder:text-[#92c8be] p-4 text-base", placeholder="Enter your last name") }}
+          </div>
+          <div class="md:col-span-2">
+            {{ form.email.label(class="block text-white text-sm font-bold mb-2") }}
+            {{ form.email(class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-white focus:outline-0 focus:ring-0 border-none bg-[#244740] focus:border-none h-12 placeholder:text-[#92c8be] p-4 text-base", placeholder="Enter your email") }}
+          </div>
+          <div class="md:col-span-2">
+            {{ form.phone.label(class="block text-white text-sm font-bold mb-2") }}
+            {{ form.phone(class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-white focus:outline-0 focus:ring-0 border-none bg-[#244740] focus:border-none h-12 placeholder:text-[#92c8be] p-4 text-base", placeholder="Enter your phone number") }}
+          </div>
+          <div class="md:col-span-2">
+            {{ form.address.label(class="block text-white text-sm font-bold mb-2") }}
+            {{ form.address(class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-white focus:outline-0 focus:ring-0 border-none bg-[#244740] focus:border-none h-12 placeholder:text-[#92c8be] p-4 text-base", placeholder="Enter your address") }}
+          </div>
+          <div>
+            {{ form.city.label(class="block text-white text-sm font-bold mb-2") }}
+            {{ form.city(class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-white focus:outline-0 focus:ring-0 border-none bg-[#244740] focus:border-none h-12 placeholder:text-[#92c8be] p-4 text-base", placeholder="Enter your city") }}
+          </div>
+          <div>
+            {{ form.state.label(class="block text-white text-sm font-bold mb-2") }}
+            {{ form.state(class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-white focus:outline-0 focus:ring-0 border-none bg-[#244740] focus:border-none h-12 placeholder:text-[#92c8be] p-4 text-base", placeholder="Enter your state") }}
+          </div>
+          <div>
+            {{ form.zip_code.label(class="block text-white text-sm font-bold mb-2") }}
+            {{ form.zip_code(class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-white focus:outline-0 focus:ring-0 border-none bg-[#244740] focus:border-none h-12 placeholder:text-[#92c8be] p-4 text-base", placeholder="Enter your zip code") }}
+          </div>
+        </div>
+        <div class="mt-8">
+            <h2 class="text-white text-2xl font-bold mb-4">Payment Method</h2>
+            <p class="text-gray-400 mb-4">Select your preferred payment method:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {% set payment_methods = [
+                {'value': 'cod', 'label': 'Cash on Delivery', 'icon': 'truck'},
+                {'value': 'stripe', 'label': 'Credit/Debit Card (Stripe)', 'icon': 'card'},
+                {'value': 'paypal', 'label': 'PayPal', 'icon': 'paypal'},
+                {'value': 'easypaisa', 'label': 'EasyPaisa', 'icon': 'easypaisa'},
+                {'value': 'jazzcash', 'label': 'JazzCash', 'icon': 'jazzcash'}
+              ] %}
+              {% for method in payment_methods %}
+              <label class="payment-method-card flex items-center gap-4 p-4 rounded-xl cursor-pointer border-2 transition-all duration-200
+                {% if form.payment_method.data == method.value %} border-[#10a285] bg-[#11221f] {% else %} border-[#244740] bg-[#1a2f2c] hover:border-[#10a285] {% endif %}">
+                <input type="radio" name="payment_method" value="{{ method.value }}" class="hidden" {% if form.payment_method.data == method.value %}checked{% endif %}>
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#244740]">
+                  {% if method.icon == 'truck' %}
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="#10a285" class="w-7 h-7"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 17.25V6.75A2.25 2.25 0 014.5 4.5h9.75a2.25 2.25 0 012.25 2.25v10.5m-14.25 0h14.25m-14.25 0a2.25 2.25 0 002.25 2.25h9.75a2.25 2.25 0 002.25-2.25m-14.25 0a2.25 2.25 0 002.25-2.25h9.75a2.25 2.25 0 002.25 2.25" /></svg>
+                  {% elif method.icon == 'card' %}
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="#10a285" class="w-7 h-7"><rect x="2" y="6" width="20" height="12" rx="2" fill="#11221f" stroke="#10a285"/><rect x="2" y="10" width="20" height="2" fill="#10a285"/></svg>
+                  {% elif method.icon == 'paypal' %}
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" class="w-7 h-7"><g><path fill="#10a285" d="M34.5 8.5c-2.7-2.2-6.2-3.5-10.2-3.5-7.7 0-13.7 4.7-15.2 12.1-.5 2.3-.4 4.5.3 6.2.6 1.6 1.7 2.8 3.2 3.5.5.2 1.1.3 1.7.3h2.2l-1.2 7.2c-.1.5.3 1 .8 1h5.2c.4 0 .8-.3.9-.7l.7-4.2c.1-.4.4-.7.9-.7h2.2c6.2 0 11.1-2.5 12.5-9.7.6-3.1.1-5.7-1.7-7.7z"/><path fill="#fff" d="M32.5 13.5c-1.2-1.1-3.1-1.7-5.5-1.7-4.2 0-7.2 2.2-8.1 6.1-.2.7-.2 1.4 0 2 .2.6.6 1.1 1.2 1.4.2.1.5.2.8.2h1.1l-.6 3.6c-.1.3.2.6.5.6h2.6c.2 0 .4-.2.5-.4l.4-2.4c.1-.2.2-.4.5-.4h1.1c3.1 0 5.5-1.2 6.2-4.7.3-1.5.1-2.7-.7-3.5z"/></g></svg>
+                  {% elif method.icon == 'easypaisa' %}
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" class="w-7 h-7"><g><ellipse cx="24" cy="24" rx="20" ry="20" fill="#10a285"/><path d="M16 24c0-6 8-10 16-10v4c-6 0-12 2-12 6s6 6 12 6v4c-8 0-16-4-16-10z" fill="#fff"/><ellipse cx="30" cy="24" rx="6" ry="6" fill="#fff"/></g></svg>
+                  {% elif method.icon == 'jazzcash' %}
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" class="w-7 h-7"><rect width="48" height="48" rx="10" fill="#111"/><text x="24" y="28" text-anchor="middle" font-size="14" font-family="Arial Black,Arial,sans-serif" fill="#FFD600" font-weight="bold">Jazz</text><text x="24" y="40" text-anchor="middle" font-size="14" font-family="Arial Black,Arial,sans-serif" fill="#FF6F00" font-weight="bold">Cash</text></svg>
+                  {% endif %}
+                </span>
+                <span class="text-white font-medium">{{ method.label }}</span>
+              </label>
+              {% endfor %}
+            </div>
+            {% for error in form.payment_method.errors %}
+              <div class="text-red-400 text-sm mt-1">{{ error }}</div>
+            {% endfor %}
+        </div>
+        <div class="mt-8 flex justify-end">
+            {{ form.submit(class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-12 px-5 bg-[#10a285] text-white text-base font-bold leading-normal tracking-[0.015em]") }}
+        </div>
+      </form>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="lg:w-1/3 bg-[#1A2D2A] p-6 rounded-xl h-fit">
+      <h3 class="text-white text-xl font-bold mb-4">Order Summary</h3>
+      {% if cart_products %}
+        {% for item in cart_products %}
+        <div class="flex items-center justify-between gap-4 py-2 border-b border-gray-700">
+          <div class="flex items-center gap-4">
+            <img src="{{ url_for('static', filename=item.product.image_url1) }}" alt="{{ item.product.name }}" class="w-14 h-14 rounded-lg object-contain" loading="lazy">
+            <div>
+              <p class="text-white font-medium line-clamp-1">{{ item.product.name }}</p>
+              <p class="text-[#92c8be] text-sm">Qty: {{ item.quantity }}</p>
+            </div>
+          </div>
+          <p class="text-white font-medium">${{ "%.2f"|format(item.product.price * item.quantity) }}</p>
+        </div>
+        {% endfor %}
+
+
+        <div class="mt-4">
+            <div class="flex justify-between text-sm text-[#92c8be] py-1">
+                <p>Subtotal</p>
+                <p>${{ "%.2f"|format(original_total_price) }}</p>
+            </div>
+            {% if applied_promotion %}
+            <div class="flex justify-between text-sm text-[#10a285] py-1">
+                <p>Discount ({{ applied_promotion.name }})</p>
+                <p>- ${{ "%.2f"|format(original_total_price - final_total_price) }}</p>
+            </div>
+            {% endif %}
+            <div class="flex justify-between text-sm text-[#92c8be] py-1">
+                <p>Shipping</p>
+                <p>Free</p>
+            </div>
+            <div class="flex justify-between text-lg font-bold text-white pt-2 mt-2 border-t border-gray-700">
+                <p>Total</p>
+                <p>${{ "%.2f"|format(final_total_price) }}</p>
+            </div>
+        </div>
+      {% else %}
+        <p class="text-white">Your cart is empty.</p>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Payment method card selection
+    document.querySelectorAll('.payment-method-card').forEach(function(card) {
+      card.addEventListener('click', function() {
+        var input = card.querySelector('input[type="radio"]');
+        if (input) input.checked = true;
+        document.querySelectorAll('.payment-method-card').forEach(function(c) {
+          c.classList.remove('border-[#10a285]', 'bg-[#11221f]');
+          c.classList.add('border-[#244740]', 'bg-[#1a2f2c]');
+        });
+        card.classList.add('border-[#10a285]', 'bg-[#11221f]');
+        card.classList.remove('border-[#244740]', 'bg-[#1a2f2c]');
+      });
+    });
+  });
+</script>
+{% endblock %} 

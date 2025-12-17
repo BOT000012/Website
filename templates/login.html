@@ -1,0 +1,78 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ title }} - Luxe E-commerce{% endblock %}
+
+{% block content %}
+<div class="px-4 md:px-40 flex flex-1 justify-center py-5">
+  <div class="layout-content-container flex flex-col max-w-lg w-full flex-1 bg-[#1A2D2A] p-8 rounded-xl shadow-xl">
+    <h2 class="text-white text-3xl font-bold leading-tight tracking-[-0.015em] mb-6 text-center">{{ title }}</h2>
+
+    {# Flash messages #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="p-3 mb-4 rounded-md text-sm
+            {% if category == 'danger' %} bg-red-500 text-white
+            {% elif category == 'success' %} bg-green-500 text-white
+            {% elif category == 'info' %} bg-blue-500 text-white
+            {% else %} bg-gray-500 text-white {% endif %}"
+            role="alert">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('login') }}" novalidate>
+      {{ form.hidden_tag() }} {# CSRF token #}
+      
+      <div class="mb-4">
+        {{ form.email.label(class="block text-white text-sm font-bold mb-2") }}
+        {{ form.email(class="shadow appearance-none border rounded w-full py-2 px-3 bg-gray-700 text-white leading-tight focus:outline-none focus:shadow-outline placeholder-gray-400", placeholder="Enter your email", autocomplete="email") }}
+        {% if form.email.errors %}
+          <div class="text-red-400 text-xs mt-1">
+            {% for error in form.email.errors %}<span>{{ error }}</span>{% endfor %}
+          </div>
+        {% endif %}
+      </div>
+      
+      <div class="mb-6">
+        {{ form.password.label(class="block text-white text-sm font-bold mb-2") }}
+        {{ form.password(class="shadow appearance-none border rounded w-full py-2 px-3 bg-gray-700 text-white leading-tight focus:outline-none focus:shadow-outline placeholder-gray-400", placeholder="Enter your password", autocomplete="current-password") }}
+        {% if form.password.errors %}
+          <div class="text-red-400 text-xs mt-1">
+            {% for error in form.password.errors %}<span>{{ error }}</span>{% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="mb-6 flex items-center">
+        {{ form.remember.label(class="text-sm text-gray-300 mr-2") }}
+        {{ form.remember(class="form-checkbox h-4 w-4 text-[#10a285] bg-gray-700 border-gray-600 focus:ring-[#10a285] rounded") }}
+      </div>
+      
+      <div class="flex items-center justify-between">
+        {{ form.submit(class="w-full bg-teal-500 text-white py-2 px-4 rounded-md hover:bg-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-opacity-50") }}
+      </div>
+    </form>
+    <div class="mt-4 text-center">
+      <p class="text-gray-400">or</p>
+      <a href="{{ url_for('github_login') }}" class="mt-2 inline-block w-full bg-gray-800 text-white py-2 px-4 rounded-md hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-600 focus:ring-opacity-50">
+        <div class="flex items-center justify-center">
+          <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.168 6.839 9.492.5.092.682-.217.682-.482 0-.237-.009-.868-.014-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.031-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.378.203 2.398.1 2.651.64.7 1.03 1.595 1.03 2.688 0 3.848-2.338 4.695-4.566 4.942.359.308.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.001 10.001 0 0022 12c0-5.523-4.477-10-10-10z" clip-rule="evenodd" /></svg>
+          <span>Sign in with GitHub</span>
+        </div>
+      </a>
+      <a href="{{ url_for('facebook_login') }}" class="mt-2 inline-block w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50">
+        <div class="flex items-center justify-center">
+          <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33V21.878A10.003 10.003 0 0022 12z" /></svg>
+          <span>Sign in with Facebook</span>
+        </div>
+      </a>
+    </div>
+    <div class="mt-6 text-center">
+      <p class="text-gray-400">Don't have an account? <a href="{{ url_for('register') }}" class="text-teal-400 hover:underline">Sign up</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

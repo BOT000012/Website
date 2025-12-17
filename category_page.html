@@ -1,0 +1,64 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ title }} - Luxe E-commerce{% endblock %}
+
+{% block content %}
+<style>
+  .product-card {
+    transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+  }
+  .product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 15px rgba(16, 162, 133, 0.2);
+  }
+  .product-card .add-to-cart {
+    transition: all 0.3s ease;
+  }
+  .product-card:hover .add-to-cart {
+    background-color: #10a285;
+    transform: scale(1.05);
+  }
+  .product-image {
+    transition: transform 0.3s ease;
+  }
+  .product-card:hover .product-image {
+    transform: scale(1.05);
+  }
+</style>
+
+<div class="px-40 flex flex-1 justify-center py-5">
+  <div class="layout-content-container flex flex-col max-w-[960px] flex-1">
+    <h2 class="text-white text-[28px] font-bold leading-tight tracking-[-0.015em] px-4 pb-3 pt-5 mb-4">{{ title }}</h2>
+
+    {% if products %}
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4 p-4">
+      {% for product in products %}
+      <div class="product-card flex flex-col gap-3 pb-3 bg-[#1A2D2A] p-4 rounded-lg hover:bg-[#1e322f]">
+        <div class="overflow-hidden rounded-xl">
+          <div
+            class="product-image w-full bg-center bg-no-repeat aspect-square bg-cover rounded-xl flex flex-col"
+            style="background-image: url('{{ url_for('static', filename=product.image_url) }}');"
+          ></div>
+        </div>
+        <div class="flex-grow">
+          <p class="text-white text-base font-medium leading-normal">{{ product.name }}</p>
+          <p class="text-[#92c8be] text-sm font-normal leading-normal h-10 overflow-hidden">{{ product.description }}</p>
+          <p class="text-white text-lg font-semibold leading-normal mt-2">${{ "%.2f"|format(product.price) }}</p>
+        </div>
+        <button class="add-to-cart mt-auto w-full bg-[#0d8c73] text-white py-2 px-4 rounded-lg hover:bg-[#10a285] transition-all duration-300 text-sm font-medium flex items-center justify-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          Add to Cart
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="p-4">
+      <p class="text-white text-center text-lg">No products found in the {{ category_name }} category yet. Check back soon!</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

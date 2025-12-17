@@ -1,0 +1,216 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="px-4 md:px-10 lg:px-40 flex flex-1 justify-center py-10">
+  <div class="layout-content-container flex flex-col w-full max-w-2xl gap-8 bg-[#1a2f2c] p-8 rounded-2xl shadow-2xl">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+      <h2 class="text-2xl font-bold text-white">Edit Product: {{ product.name }}</h2>
+      <a href="{{ url_for('admin_dashboard') }}" class="bg-[#244740] text-white px-4 py-2 rounded-xl hover:bg-[#10a285] transition-colors">Back to Dashboard</a>
+    </div>
+    <form method="POST" class="flex flex-col gap-5">
+      {{ form.hidden_tag() }}
+      <div>
+        {{ form.name.label(class="block text-white font-medium mb-1") }}
+        {{ form.name(class="w-full px-4 py-2 rounded-xl bg-[#11221f] text-white border border-[#244740] focus:ring-2 focus:ring-[#10a285] focus:outline-none placeholder:text-[#92c8be]") }}
+        {% for error in form.name.errors %}
+          <div class="text-red-400 text-sm mt-1">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div>
+        <div class="flex justify-between items-center mb-1">
+            {{ form.description.label(class="block text-white font-medium") }}
+            <button type="button" id="generate-description-btn" class="text-sm text-[#10a285] hover:underline">Auto-Generate Description</button>
+        </div>
+        {{ form.description(class="w-full px-4 py-2 rounded-xl bg-[#11221f] text-white border border-[#244740] focus:ring-2 focus:ring-[#10a285] focus:outline-none placeholder:text-[#92c8be]", rows=4) }}
+        {% for error in form.description.errors %}
+          <div class="text-red-400 text-sm mt-1">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="flex flex-col md:flex-row gap-5">
+        <div class="flex-1">
+          {{ form.price.label(class="block text-white font-medium mb-1") }}
+          {{ form.price(class="w-full px-4 py-2 rounded-xl bg-[#11221f] text-white border border-[#244740] focus:ring-2 focus:ring-[#10a285] focus:outline-none placeholder:text-[#92c8be]") }}
+          {% for error in form.price.errors %}
+            <div class="text-red-400 text-sm mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
+        <div class="flex-1">
+          {{ form.original_price.label(class="block text-white font-medium mb-1") }}
+          {{ form.original_price(class="w-full px-4 py-2 rounded-xl bg-[#11221f] text-white border border-[#244740] focus:ring-2 focus:ring-[#10a285] focus:outline-none placeholder:text-[#92c8be]") }}
+          {% for error in form.original_price.errors %}
+            <div class="text-red-400 text-sm mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
+      </div>
+      {% for i in range(1, 7) %}
+      <div>
+        {{ form['image_url' ~ i].label(class="block text-white font-medium mb-1") }}
+        <div class="mb-2 h-32 w-32">
+          <img src="{{ url_for('static', filename=original_image_urls[i]) if original_image_urls[i] else 'https://via.placeholder.com/128x128?text=No+Image' }}" alt="Image Preview {{ i }}" class="w-full h-full object-contain rounded-lg border border-[#244740] bg-[#11221f]">
+        </div>
+        {{ form['image_url' ~ i](class="w-full px-4 py-2 rounded-xl bg-[#11221f] text-white border border-[#244740] focus:ring-2 focus:ring-[#10a285] focus:outline-none image-url-input", data_index=i) }}
+        <div class="text-xs text-[#92c8be] mt-1 image-path-example">
+          Example: g-shock.png
+        </div>
+        {% for error in form['image_url' ~ i].errors %}
+          <div class="text-red-400 text-sm mt-1">{{ error }}</div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+      <div>
+        {{ form.category.label(class="block text-white font-medium mb-1") }}
+        {{ form.category(id="category_select", class="w-full px-4 py-2 rounded-xl bg-[#11221f] text-white border border-[#244740] focus:ring-2 focus:ring-[#10a285] focus:outline-none appearance-none") }}
+        {% for error in form.category.errors %}
+          <div class="text-red-400 text-sm mt-1">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div>
+        {{ form.stock.label(class="block text-white font-medium mb-1") }}
+        {{ form.stock(class="w-full px-4 py-2 rounded-xl bg-[#11221f] text-white border border-[#244740] focus:ring-2 focus:ring-[#10a285] focus:outline-none") }}
+        {% for error in form.stock.errors %}
+          <div class="text-red-400 text-sm mt-1">{{ error }}</div>
+        {% endfor %}
+      </div>
+      <div class="flex gap-4 mt-2">
+        <button type="submit" class="bg-[#10a285] hover:bg-[#0e8c6c] text-white font-bold py-2 px-6 rounded-xl transition-colors">Save Changes</button>
+        <a href="{{ url_for('admin_dashboard') }}" class="bg-[#244740] hover:bg-[#11221f] text-white font-bold py-2 px-6 rounded-xl transition-colors">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const categorySelect = document.getElementById('category_select');
+    const imageExampleDivs = document.querySelectorAll('.image-path-example');
+    const imageInputs = document.querySelectorAll('.image-url-input');
+    const generateBtn = document.getElementById('generate-description-btn');
+    const descriptionTextarea = document.querySelector('textarea[name="description"]');
+    const productNameInput = document.querySelector('input[name="name"]');
+
+    const categoryFileExamples = {
+        'watches': 'g-shock.png',
+        'cosmetics': 'loreal_infallible_fresh_wear_foundation.png',
+        'perfume': 'Chanel_COCO.png',
+        'home': 'your_image.png'
+    };
+
+    const categoryFolderMap = {
+        'watches': 'Watches',
+        'cosmetics': 'Cosmetics',
+        'perfume': 'Perfumes',
+        'Perfumes': 'Perfumes',
+        'cosmetic': 'Cosmetics',
+        'Watches': 'Watches',
+        'Cosmetics': 'Cosmetics',
+        'home': 'Home',
+        'Home': 'Home'
+    };
+
+    function updateImagePreviews() {
+        const categoryFolder = categoryFolderMap[categorySelect.value] || categorySelect.value;
+        imageInputs.forEach(input => {
+            const previewContainer = input.previousElementSibling;
+            const previewImg = previewContainer.querySelector('img');
+            let filename = input.value.trim();
+            if (filename) {
+                // Always prepend correct folder, regardless of input
+                let justFilename = filename.split(/[\\/]/).pop();
+                let fullPath = `${categoryFolder}/${justFilename}`;
+                previewImg.src = `{{ url_for('static', filename='') }}${fullPath}`;
+            } else {
+                // If input is cleared, show the original image for that slot
+                const originalUrl = previewContainer.querySelector('img').dataset.originalUrl;
+                previewImg.src = originalUrl || 'https://via.placeholder.com/128x128?text=No+Image';
+            }
+        });
+    }
+
+    function updateAll() {
+        const selectedCategory = categorySelect.value;
+        const exampleFilename = categoryFileExamples[selectedCategory] || 'your_image.png';
+
+        imageExampleDivs.forEach(div => {
+            div.textContent = `Example: ${exampleFilename}`;
+        });
+        updateImagePreviews();
+    }
+    
+    if (categorySelect) {
+        // Store original URLs for resetting
+        document.querySelectorAll('.image-url-input').forEach(input => {
+            const previewImg = input.previousElementSibling.querySelector('img');
+            previewImg.dataset.originalUrl = previewImg.src;
+        });
+
+        updateAll(); // Initial call
+        categorySelect.addEventListener('change', updateAll);
+        imageInputs.forEach(input => {
+            input.addEventListener('input', updateImagePreviews);
+        });
+    }
+
+
+    if (generateBtn) {
+        generateBtn.addEventListener('click', function() {
+            const productName = productNameInput.value;
+            const category = categorySelect.value;
+            const imageFilenameInput = document.querySelector('input[name="image_url1"]');
+            let imageFilename = imageFilenameInput.value.trim();
+
+            if (!productName) {
+                alert('Please enter a product name first.');
+                return;
+            }
+            if (!imageFilename) {
+                alert('Please enter a filename for Image URL 1 to generate a description.');
+                return;
+            }
+            
+            // Automatically prepend category if it's missing, for the API call
+            let fullPathForAPI = (imageFilename.includes('/') || imageFilename.includes('\\')) ? imageFilename : `${category}/${imageFilename}`;
+
+            this.textContent = 'Generating...';
+            this.disabled = true;
+
+            fetch('{{ url_for("api_generate_description") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    product_name: productName,
+                    category: category,
+                    image_filename: fullPathForAPI
+                })
+            })
+            .then(response => {
+                // If login is required, the response won't be JSON.
+                if (!response.ok && !response.headers.get("content-type")?.includes("application/json")) {
+                   throw new Error('Login required or server error.');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.description) {
+                    descriptionTextarea.value = data.description;
+                } else if (data.error) {
+                    alert('Error: ' + data.error);
+                } else {
+                    alert('An unknown error occurred while generating the description.');
+                }
+            })
+            .catch((error) => {
+                 alert(error.message || 'An error occurred. You may need to log in again.');
+            })
+            .finally(() => {
+                this.textContent = 'Auto-Generate Description';
+                this.disabled = false;
+            });
+        });
+    }
+});
+</script>
+{% endblock %} 

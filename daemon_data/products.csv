@@ -1,0 +1,29 @@
+id,name,price,image_url,category
+1,G-Shock Casioak,199.99,Watches/Flux_Dev_A_sleek_and_sophisticated_black_watch_bathed_in_cinem_0.jpg,watches
+2,G-Shock Bluetooth,249.99,Watches/g-shock2.png,watches
+3,G-Shock Digital 5000,179.99,Watches/g-shock.png,watches
+4,G-Shock GA710,159.99,Watches/3333.png,watches
+5,Citizen Blue Chronograph,299.99,Watches/citizen_blue_chronograph_pakistan.webp,watches
+6,Citizen Eco-Drive,399.99,Watches/citizen_ecodrive_chronograph_cb5894.jpg,watches
+7,Citizen Skyhawk,549.99,Watches/citizen_skyhawk_analog_digital_pakistan.jpg,watches
+8,Jaeger-LeCoultre Ultra Thin,99.99,Watches/jaeger_lecoultre_master_ultra_thin.jpg,watches
+9,Jaeger-LeCoultre Reverso,8999.99,Watches/jaeger_lecoultre_reverso_classic.webp,watches
+10,L'Oreal Infallible Foundation,15.99,Cosmetics/loreal_infallible_fresh_wear_foundation.png,cosmetics
+11,L'Oreal Pakistan Set,49.99,Cosmetics/loreal_pakistan_makeup_set.jpg,cosmetics
+12,L'Oreal Voluminous Mascara,9.99,Cosmetics/loreal_voluminous_mascara.jpg,cosmetics
+13,MAC Hyper Real Foundation,42.0,Cosmetics/mac_hyper_real_serumizer_foundation.jpg,cosmetics
+14,MAC Look in a Box,89.99,Cosmetics/mac_look_in_a_box_collection.png,cosmetics
+15,Maybelline 4-in-1 Perfector,12.99,Cosmetics/maybelline_4in1_perfector_glow.png,cosmetics
+16,Maybelline Fit Me Concealer,8.99,Cosmetics/maybelline_fit_me_concealer_pakistan.jpg,cosmetics
+17,Maybelline Foundation Set,29.99,Cosmetics/maybelline_foundation_concealer_collection.jpg,cosmetics
+18,Revlon Colorstay Eyeliner,7.99,Cosmetics/revlon_colorstay_eyeliner.jpg,cosmetics
+19,Chanel Coco Mademoiselle,135.0,Perfumes/Chanel_COCO.png,perfume
+20,Dior Sauvage Parfum,120.0,Perfumes/dior_sauvage_parfum.webp,perfume
+21,Hugo Boss Bottled Infinite,85.0,Perfumes/HUGO_BOSS.png,perfume
+22,Jimmy Choo EDP,89.99,Perfumes/jimmy_choo_edp_pakistan.jpg,perfume
+23,Jimmy Choo Fever,95.0,Perfumes/jimmy_choo_fever.jpg,perfume
+24,Jimmy Choo Man Aqua,75.0,Perfumes/jimmy_aqua.png,perfume
+25,Jimmy Choo Man Extreme,99.99,Perfumes/jimmy_choo_man_extreme_edp.jpg,perfume
+26,Jo Malone Lime Basil,142.0,Perfumes/jo_malone_lime_basil_mandarin.png,perfume
+27,Jo Malone Wood Sage,142.0,Perfumes/jo_malone_wood_sage_sea_salt.png,perfume
+28,Miss Dior,112.0,Perfumes/miss_dior_eau_de_parfum.jpg,perfume

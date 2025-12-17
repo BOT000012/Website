@@ -1,0 +1,205 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ product.meta_title or product.name ~ ' - Luxe E-commerce' }}{% endblock %}
+
+{% block head %}
+  {{ super() }}
+  {% if product.meta_description %}
+    <meta name="description" content="{{ product.meta_description }}">
+  {% endif %}
+  <meta property="og:title" content="{{ product.meta_title or product.name }}">
+  <meta property="og:description" content="{{ product.meta_description or product.description }}">
+  <meta property="og:image" content="{{ url_for('static', filename=product.image_url1) }}">
+  <meta property="og:type" content="product">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org/",
+    "@type": "Product",
+    "name": "{{ product.name }}",
+    "image": "{{ url_for('static', filename=product.image_url1) }}",
+    "description": "{{ product.meta_description or product.description }}",
+    "sku": "{{ product.id }}",
+    "brand": {
+      "@type": "Brand",
+      "name": "Luxe"
+    },
+    "offers": {
+      "@type": "Offer",
+      "priceCurrency": "USD",
+      "price": "{{ product.price }}",
+      "availability": "https://schema.org/{% if product.stock > 0 %}InStock{% else %}OutOfStock{% endif %}"
+    }
+  }
+  </script>
+{% endblock %}
+
+{% block content %}
+<div class="bg-[#11221f] text-white">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+      <!-- Left Column: Product Images -->
+      <div class="grid grid-cols-1 gap-4 items-center justify-center">
+        <!-- Main Product Image -->
+        <div class="w-4/5 aspect-square mx-auto bg-[#1A2D2A] rounded-xl shadow-lg flex items-center justify-center p-6">
+          {% set images = [] %}
+          {% for img in [product.image_url1, product.image_url2, product.image_url3, product.image_url4, product.image_url5, product.image_url6] %}
+            {% if img and img|length > 0 %}
+              {% do images.append(img) %}
+            {% endif %}
+          {% endfor %}
+          {% set main_image = images[0] if images else None %}
+          {% if main_image %}
+            <img src="{{ url_for('static', filename=main_image) }}" alt="{{ product.image_alt_text or product.name }}" class="w-full h-full rounded-lg object-contain" onerror="this.onerror=null;this.src='https://via.placeholder.com/400x400?text=No+Image';">
+          {% else %}
+            <img src="https://via.placeholder.com/400x400?text=No+Image" alt="No image" class="w-full h-full rounded-lg object-contain">
+          {% endif %}
+        </div>
+        <!-- Thumbnails -->
+        <div class="grid grid-cols-3 gap-4">
+          {% for img in images[0:6] %}
+            {% if img %}
+            <div class="bg-[#1A2D2A] rounded-xl p-2 flex items-center justify-center"><img src="{{ url_for('static', filename=img) }}" alt="{{ product.name }} thumbnail" class="rounded-md object-contain w-full h-full"></div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Right Column: Product Details -->
+      <div class="flex flex-col h-full">
+        <h1 class="text-4xl font-bold tracking-tight mb-2">{{ product.name }}</h1>
+        <div class="flex items-center gap-2 mb-4">
+            {% if product.on_sale %}
+                <span class="text-2xl font-bold text-red-500">${{ '%.2f'|format(product.price) }}</span>
+                <span class="text-xl text-gray-400 line-through">${{ '%.2f'|format(product.original_price) }}</span>
+            {% else %}
+                <span class="text-2xl font-bold">${{ '%.2f'|format(product.price) }}</span>
+            {% endif %}
+        </div>
+        <div class="flex items-center gap-2 mb-6">
+            {% if product.average_rating() %}
+                <div class="flex items-center">
+                    <span class="text-yellow-400 text-lg">{{ '★' * product.average_rating()|int }}{{ '☆' * (5 - product.average_rating()|int) }}</span>
+                    <span class="ml-2 text-sm text-[#92c8be]">({{ product.review_count() }} reviews)</span>
+                </div>
+            {% else %}
+                <span class="text-sm text-[#92c8be]">No reviews yet</span>
+            {% endif %}
+        </div>
+        
+        <div class="prose prose-invert max-w-none mb-6">
+            <p>{{ product.description }}</p>
+        </div>
+
+        <!-- Add to Cart Form -->
+        <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="post" class="mt-auto">
+          <button type="submit" class="w-full bg-[#10a285] text-white py-3 px-6 rounded-xl text-lg font-bold hover:bg-teal-500 transition-colors">Add to Bag</button>
+        </form>
+
+        {% if current_user.is_authenticated %}
+          {% set in_wishlist = product in current_user.wishlist_items|map(attribute='product')|list %}
+          <form action="{{ url_for('add_to_wishlist', product_id=product.id) }}" method="post" style="margin-top: 1rem;" {% if in_wishlist %}hidden{% endif %}>
+            <button type="submit" class="w-full bg-[#244740] text-[#10a285] py-3 px-6 rounded-xl text-base font-bold hover:bg-[#10a285] hover:text-white transition-colors">Add to Wishlist</button>
+          </form>
+          <form action="{{ url_for('remove_from_wishlist', product_id=product.id) }}" method="post" style="margin-top: 1rem;" {% if not in_wishlist %}hidden{% endif %}>
+            <button type="submit" class="w-full bg-[#244740] text-red-400 py-3 px-6 rounded-xl text-base font-bold hover:bg-red-500 hover:text-white transition-colors">Remove from Wishlist</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="mt-16">
+        <h2 class="text-3xl font-bold tracking-tight mb-6">Reviews</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Add Review Form -->
+            <div class="bg-[#1A2D2A] rounded-xl p-6 shadow-lg">
+                {% if current_user.is_authenticated %}
+                    <h3 class="text-xl font-bold mb-4">Leave a Review</h3>
+                    <form method="POST" action="{{ url_for('product_detail', product_id=product.id) }}" id="review-form" class="space-y-4">
+                        {{ form.hidden_tag() }}
+                        <div>
+                            <label class="block text-sm font-medium text-[#92c8be] mb-1">Your Rating</label>
+                            <div class="flex items-center gap-1" id="star-rating">
+                                {% for i in range(1, 6) %}
+                                    <span class="star text-2xl cursor-pointer text-[#244740] transition-colors hover:text-yellow-400" data-value="{{ i }}">&#9733;</span>
+                                {% endfor %}
+                            </div>
+                            <input type="hidden" name="rating" id="rating-input" required>
+                            {% for error in form.rating.errors %}<span class="text-red-400 text-xs mt-1">{{ error }}</span>{% endfor %}
+                        </div>
+                        <div>
+                            {{ form.text.label(class="block text-sm font-medium text-[#92c8be] mb-1") }}
+                            {{ form.text(class="w-full bg-[#11221f] text-white border border-[#244740] rounded-lg p-3 text-sm focus:ring-teal-500 focus:border-teal-500", rows="4", placeholder="Share your thoughts...") }}
+                            {% for error in form.text.errors %}<span class="text-red-400 text-xs mt-1">{{ error }}</span>{% endfor %}
+                        </div>
+                        <div>
+                            {{ form.submit(class="w-full bg-[#10a285] text-white py-3 px-6 rounded-xl text-base font-bold hover:bg-teal-500 transition-colors cursor-pointer") }}
+                        </div>
+                    </form>
+                {% else %}
+                    <p class="text-[#92c8be]">You must be <a href="{{ url_for('login') }}" class="text-teal-400 hover:underline">logged in</a> to post a review.</p>
+                {% endif %}
+            </div>
+            <!-- Existing Reviews -->
+            <div class="space-y-6">
+                {% if reviews %}
+                    {% for review in reviews %}
+                        <div class="border-b border-[#244740] pb-6">
+                            <div class="flex items-center mb-2">
+                                <div class="flex items-center">
+                                    <span class="text-yellow-400">{{ '★' * review.rating }}{{ '☆' * (5 - review.rating) }}</span>
+                                    <span class="ml-3 text-sm font-bold text-white">{{ review.user.username }}</span>
+                                </div>
+                                <p class="ml-auto text-sm text-[#92c8be]">{{ review.timestamp.strftime('%B %d, %Y') }}</p>
+                            </div>
+                            <p class="text-white text-base">{{ review.text }}</p>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="bg-[#1A2D2A] rounded-xl p-6 shadow-lg text-center">
+                        <p class="text-[#92c8be]">This product has no reviews yet. Be the first to share your thoughts!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const starRating = document.getElementById('star-rating');
+  if (starRating) {
+    const stars = starRating.querySelectorAll('.star');
+    const ratingInput = document.getElementById('rating-input');
+    
+    starRating.addEventListener('mouseout', () => {
+        const currentRating = ratingInput.value || 0;
+        stars.forEach((s, i) => {
+            if (i < currentRating) {
+                s.classList.add('text-yellow-400');
+                s.classList.remove('text-[#244740]');
+            } else {
+                s.classList.remove('text-yellow-400');
+                s.classList.add('text-[#244740]');
+            }
+        });
+    });
+
+    stars.forEach(star => {
+      star.addEventListener('mouseover', function() {
+          const value = this.getAttribute('data-value');
+          stars.forEach((s, idx) => {
+            s.classList.toggle('text-yellow-400', idx < value);
+            s.classList.toggle('text-[#244740]', idx >= value);
+          });
+      });
+
+      star.addEventListener('click', function() {
+        const value = this.getAttribute('data-value');
+        ratingInput.value = value;
+      });
+    });
+  }
+});
+</script>
+{% endblock %} 

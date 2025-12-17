@@ -1,0 +1,283 @@
+{% extends "layout.html" %}
+
+{% block title %}Home - Luxe E-commerce{% endblock %}
+
+{% block styles %}
+<style>
+  .carousel-container {
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+    border-radius: 16px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  }
+  .carousel-track {
+    display: flex;
+    transition: transform 0.5s ease-in-out;
+  }
+  .carousel-slide {
+    min-width: 100%;
+    box-sizing: border-box;
+    position: relative;
+  }
+  .carousel-slide::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(16, 162, 133, 0.3) 0%, rgba(0, 0, 0, 0.7) 100%);
+    z-index: 1;
+  }
+  .carousel-content {
+    position: relative;
+    z-index: 2;
+  }
+  .gradient-text {
+    background: linear-gradient(135deg, #10a285, #14b8a6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .product-card {
+    background: linear-gradient(135deg, #1a2f2c 0%, #244740 100%);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(16, 162, 133, 0.2);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .product-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 25px 50px -12px rgba(16, 162, 133, 0.25);
+    border-color: rgba(16, 162, 133, 0.5);
+  }
+  .shimmer {
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    animation: shimmer 2s infinite;
+  }
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+  .floating-badge {
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="px-4 md:px-40 flex flex-1 justify-center py-5">
+  <div class="layout-content-container flex flex-col max-w-[960px] flex-1">
+    <div class="@container">
+      <div class="@[480px]:px-4 @[480px]:py-3">
+        <div class="carousel-container @[480px]:rounded-xl" id="hero-carousel">
+          <div class="carousel-track">
+            <!-- Slide 1 -->
+            <div class="carousel-slide bg-cover bg-center flex flex-col justify-end overflow-hidden bg-[#11221f] min-h-96"
+                 style="background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0) 25%), url('{{ url_for('static', filename='Perfumes/Flux_Dev__imageanalysis__mainsubject__product_Dior_Sauvage_Par_1.jpg') }}');">
+              <div class="carousel-content flex flex-col p-6 md:p-8">
+                <div class="floating-badge inline-flex items-center px-3 py-1 rounded-full bg-[#10a285] text-white text-sm font-medium mb-4 w-fit">
+                  <span class="mr-2">🌟</span> Premium Collection
+                </div>
+                <h2 class="text-white text-2xl md:text-4xl font-bold leading-tight mb-2">Discover Your <span class="gradient-text">Signature Scent</span></h2>
+                <a href="{{ url_for('show_category', category_name='perfume') }}" class="inline-flex items-center px-6 py-3 bg-[#10a285] text-white font-semibold rounded-lg hover:bg-[#0e8c6c] transition-colors w-fit">
+                  Explore Perfumes
+                  <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                  </svg>
+                </a>
+              </div>
+            </div>
+            <!-- Slide 2 -->
+            <div class="carousel-slide bg-cover bg-center flex flex-col justify-end overflow-hidden bg-[#11221f] min-h-96"
+                 style="background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0) 25%), url('{{ url_for('static', filename='Watches/Flux_Dev_A_sleek_and_sophisticated_black_watch_bathed_in_cinem_0.jpg') }}');">
+              <div class="carousel-content flex flex-col p-6 md:p-8">
+                <div class="floating-badge inline-flex items-center px-3 py-1 rounded-full bg-[#10a285] text-white text-sm font-medium mb-4 w-fit">
+                  <span class="mr-2">⚡</span> Limited Edition
+                </div>
+                <h2 class="text-white text-2xl md:text-4xl font-bold leading-tight mb-2">Timeless <span class="gradient-text">Watches</span>, Modern Style</h2>
+                <a href="{{ url_for('show_category', category_name='watches') }}" class="inline-flex items-center px-6 py-3 bg-[#10a285] text-white font-semibold rounded-lg hover:bg-[#0e8c6c] transition-colors w-fit">
+                  Shop Watches
+                  <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                  </svg>
+                </a>
+              </div>
+            </div>
+            <!-- Slide 3 -->
+            <div class="carousel-slide bg-cover bg-center flex flex-col justify-end overflow-hidden bg-[#11221f] min-h-96"
+                 style="background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0) 25%), url('{{ url_for('static', filename='Perfumes/223344.jpg') }}');">
+              <div class="carousel-content flex flex-col p-6 md:p-8">
+                <div class="floating-badge inline-flex items-center px-3 py-1 rounded-full bg-[#10a285] text-white text-sm font-medium mb-4 w-fit">
+                  <span class="mr-2">✨</span> New Arrivals
+                </div>
+                <h2 class="text-white text-2xl md:text-4xl font-bold leading-tight mb-2">Unleash Your <span class="gradient-text">Inner Radiance</span></h2>
+                <a href="{{ url_for('show_category', category_name='cosmetics') }}" class="inline-flex items-center px-6 py-3 bg-[#10a285] text-white font-semibold rounded-lg hover:bg-[#0e8c6c] transition-colors w-fit">
+                  Discover Beauty
+                  <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <h2 class="text-white text-[22px] font-bold leading-tight tracking-[-0.015em] px-4 pb-3 pt-5">Featured Products</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-4">
+      {% if products %}
+        {% for product in products %}
+        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-card group flex flex-col gap-3 rounded-lg overflow-hidden p-4 transform transition-all duration-300 hover:scale-105 cursor-pointer relative">
+            {% if product.on_sale %}
+              <div class="absolute top-3 right-3 bg-gradient-to-r from-red-500 to-red-600 text-white text-xs font-bold px-3 py-1 rounded-full z-10 floating-badge">
+                {{ product.discount_percent }}% OFF
+              </div>
+            {% endif %}
+            <div class="w-full aspect-square bg-[#11221f] rounded-xl overflow-hidden relative">
+              <img src="{{ url_for('static', filename=product.image_url1) if product.image_url1 else 'https://via.placeholder.com/400x400?text=No+Image' }}" alt="{{ product.name }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" onerror="this.onerror=null;this.src='https://via.placeholder.com/400x400?text=No+Image';">
+              <div class="absolute inset-0 shimmer opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <div class="absolute top-3 left-3 bg-black bg-opacity-50 text-white text-xs px-2 py-1 rounded-full">
+                {{ product.category|title }}
+              </div>
+            </div>
+            <div class="flex-1 flex flex-col">
+              <h3 class="text-white text-base font-semibold leading-normal mb-2 group-hover:text-[#10a285] transition-colors">{{ product.name }}</h3>
+              <p class="text-[#92c8be] text-sm font-normal leading-normal flex-1 line-clamp-2 mb-3">{{ product.description }}</p>
+              
+              
+              <div class="flex items-center justify-between">
+                  {% if product.on_sale %}
+                  <div class="flex flex-col">
+                      <p class="text-gray-400 text-sm font-normal leading-normal line-through">${{ "%.2f"|format(product.original_price) }}</p>
+                      <p class="text-white text-lg font-bold leading-normal">${{ "%.2f"|format(product.price) }}</p>
+                  </div>
+                  {% else %}
+                      <p class="text-white text-lg font-bold leading-normal">${{ "%.2f"|format(product.price) }}</p>
+                  {% endif %}
+                  <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="post">
+                      <button type="submit" class="p-3 rounded-full bg-gradient-to-r from-[#10a285] to-[#14b8a6] text-white hover:from-[#0e8c6c] hover:to-[#10a285] transition-all duration-300 transform hover:scale-110 shadow-lg">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="16px" height="16px" fill="currentColor" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path></svg>
+                      </button>
+                  </form>
+              </div>
+            </div>
+            {% if current_user.is_authenticated %}
+              {% set in_wishlist = product in current_user.wishlist_items|map(attribute='product')|list %}
+              <form action="{{ url_for('add_to_wishlist', product_id=product.id) }}" method="post" {% if in_wishlist %}hidden{% endif %}>
+                <button type="submit" class="w-full bg-[#244740] text-[#10a285] py-2 px-4 rounded-lg font-bold hover:bg-[#10a285] hover:text-white transition-colors mt-2">Add to Wishlist</button>
+              </form>
+              <form action="{{ url_for('remove_from_wishlist', product_id=product.id) }}" method="post" {% if not in_wishlist %}hidden{% endif %}>
+                <button type="submit" class="w-full bg-[#244740] text-red-400 py-2 px-4 rounded-lg font-bold hover:bg-red-500 hover:text-white transition-colors mt-2">Remove from Wishlist</button>
+              </form>
+            {% endif %}
+        </a>
+        {% endfor %}
+      {% else %}
+        <p class="text-white">No products featured at the moment.</p>
+      {% endif %}
+    </div>
+    <h2 class="text-white text-[22px] font-bold leading-tight tracking-[-0.015em] px-4 pb-3 pt-5">New Arrivals</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-4">
+      {% if new_arrivals %}
+        {% for product in new_arrivals %}
+        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-card group flex flex-col gap-3 rounded-lg overflow-hidden bg-[#1a2f2c] p-4 transform transition-transform duration-300 hover:scale-105 cursor-pointer relative">
+            {% if product.on_sale %}
+              <div class="absolute top-0 right-0 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-bl-lg">
+                {{ product.discount_percent }}% OFF
+              </div>
+            {% endif %}
+            <div class="w-full aspect-square bg-[#11221f] rounded-xl overflow-hidden">
+              <img src="{{ url_for('static', filename=product.image_url1) if product.image_url1 else 'https://via.placeholder.com/400x400?text=No+Image' }}" alt="{{ product.name }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" onerror="this.onerror=null;this.src='https://via.placeholder.com/400x400?text=No+Image';">
+            </div>
+            <div>
+              <p class="text-white text-base font-medium leading-normal truncate group-hover:text-[#10a285]">{{ product.name }}</p>
+              <p class="text-[#92c8be] text-sm font-normal leading-normal h-10 overflow-hidden">{{ product.description }}</p>
+                <div class="flex items-center justify-between mt-2">
+                    {% if product.on_sale %}
+                    <div>
+                        <p class="text-gray-400 text-sm font-normal leading-normal line-through">${{ "%.2f"|format(product.original_price) }}</p>
+                        <p class="text-white text-lg font-semibold leading-normal">${{ "%.2f"|format(product.price) }}</p>
+                    </div>
+                    {% else %}
+                        <p class="text-white text-lg font-semibold leading-normal">${{ "%.2f"|format(product.price) }}</p>
+                    {% endif %}
+                    <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="post">
+                        <button type="submit" class="p-2 rounded-full bg-teal-500 text-white hover:bg-teal-600 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" fill="currentColor" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path></svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% if current_user.is_authenticated %}
+              {% set in_wishlist = product in current_user.wishlist_items|map(attribute='product')|list %}
+              <form action="{{ url_for('add_to_wishlist', product_id=product.id) }}" method="post" {% if in_wishlist %}hidden{% endif %}>
+                <button type="submit" class="w-full bg-[#244740] text-[#10a285] py-2 px-4 rounded-lg font-bold hover:bg-[#10a285] hover:text-white transition-colors mt-2">Add to Wishlist</button>
+              </form>
+              <form action="{{ url_for('remove_from_wishlist', product_id=product.id) }}" method="post" {% if not in_wishlist %}hidden{% endif %}>
+                <button type="submit" class="w-full bg-[#244740] text-red-400 py-2 px-4 rounded-lg font-bold hover:bg-red-500 hover:text-white transition-colors mt-2">Remove from Wishlist</button>
+              </form>
+            {% endif %}
+        </a>
+        {% endfor %}
+      {% else %}
+        <p class="text-white">No new arrivals at the moment.</p>
+      {% endif %}
+    </div>
+
+    <!-- Timeless Watches Section -->
+    <h2 class="text-white text-[22px] font-bold leading-tight tracking-[-0.015em] px-4 pb-3 pt-5">Timeless Watches</h2>
+    <div class="p-4">
+        <div class="flex flex-col md:flex-row items-center justify-center rounded-xl bg-[#1a2f2c] overflow-hidden">
+            <div class="w-full md:w-1/2">
+                <img src="{{ url_for('static', filename='Watches/Flux_Dev_A_sleek_and_sophisticated_black_watch_bathed_in_cinem_0.jpg') }}" alt="Timeless Watch" class="w-full h-full object-cover" loading="lazy">
+            </div>
+            <div class="w-full md:w-1/2 p-8 text-white">
+                <h3 class="text-3xl font-bold mb-4">The Classic Chronograph</h3>
+                <a href="#" class="inline-block bg-teal-500 text-white py-2 px-6 rounded-md hover:bg-teal-600 transition-colors duration-300">
+                    Discover More
+                </a>
+            </div>
+        </div>
+    </div>
+    <!-- End Timeless Watches Section -->
+
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const track = document.querySelector('#hero-carousel .carousel-track');
+      const slides = Array.from(track.children);
+      let currentIndex = 0;
+
+      function moveToSlide(index) {
+        track.style.transform = 'translateX(-' + 100 * index + '%)';
+        currentIndex = index;
+      }
+
+      function autoPlay() {
+        const nextIndex = (currentIndex + 1) % slides.length;
+        moveToSlide(nextIndex);
+      }
+
+      setInterval(autoPlay, 5000); // Change slide every 5 seconds
+      
+      // Reinitialize cart update functionality for home page
+      // This ensures cart buttons work properly
+      setTimeout(function() {
+        if (typeof window.initializeCartUpdates === 'function') {
+          window.initializeCartUpdates();
+        }
+      }, 100);
+    });
+  </script>
+{% endblock %}

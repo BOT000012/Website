@@ -1,0 +1,111 @@
+{% extends "layout.html" %}
+
+{% block title %}Home - Luxe E-commerce{% endblock %}
+
+{% block content %}
+<div class="px-40 flex flex-1 justify-center py-5">
+  <div class="layout-content-container flex flex-col max-w-[960px] flex-1">
+    <div class="@container">
+      <div class="@[480px]:px-4 @[480px]:py-3">
+        <div
+          class="bg-cover bg-center flex flex-col justify-end overflow-hidden bg-[#11221f] @[480px]:rounded-xl min-h-80"
+          style='background-image: linear-gradient(0deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0) 25%), url("https://lh3.googleusercontent.com/aida-public/AB6AXuBXEHmnslUMvy4KBJcTfel2Sr-Z0Er5FD7KcejvXzqw1Pqbi60a6ISVscpzLHewjcuCbZClKqFx5UQDzW_p5mCkyFUKk4g6l9uu4qnG6HruDEQt4lPTxb7-cwwiizjOzlj-1PrYeExp6XzE0CKJ8CGm7O6baovtvOT9327Ey97pUU0lqBfg_T3JthoHZWKS3sPzqFjOHY380CkOXgw2HCfB5jVUVj3Vgx1x44n_LBSsNk69gL6SE3vvbHe5ReHvFDoychaonA_k7rA9");'
+        >
+          <div class="flex p-4"><p class="text-white tracking-light text-[28px] font-bold leading-tight">Discover Your Signature Scent</p></div>
+        </div>
+      </div>
+    </div>
+    <h2 class="text-white text-[22px] font-bold leading-tight tracking-[-0.015em] px-4 pb-3 pt-5">Featured Products</h2>
+    <div class="flex overflow-y-auto [-ms-scrollbar-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div class="flex items-stretch p-4 gap-3">
+        {% if products %}
+          {% for product in products %}
+          <div class="flex h-full flex-1 flex-col gap-4 rounded-lg min-w-40">
+            <div
+              class="w-full bg-center bg-no-repeat aspect-square bg-cover rounded-xl flex flex-col"
+              style='background-image: url("{{ product.image_url }}");'
+            ></div>
+            <div>
+              <p class="text-white text-base font-medium leading-normal">{{ product.name }}</p>
+              <p class="text-[#92c8be] text-sm font-normal leading-normal">{{ product.description }}</p>
+              <p class="text-white text-sm font-semibold leading-normal">Price: ${{ "%.2f"|format(product.price) }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-white">No products featured at the moment.</p>
+        {% endif %}
+      </div>
+    </div>
+    <!-- Shop by Category section with images -->
+    <h2 class="text-white text-[22px] font-bold leading-tight tracking-[-0.015em] px-4 pb-3 pt-5">Shop by Category</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 px-4 pb-3">
+      <div class="flex flex-col items-center bg-[#18332e] rounded-xl p-4">
+        <div class="w-32 h-32 bg-center bg-cover rounded-lg mb-2" style="background-image: url('/static/Cosmetics/mac_look_in_a_box_collection.png');"></div>
+        <span class="text-white text-lg font-semibold">Cosmetics</span>
+      </div>
+      <div class="flex flex-col items-center bg-[#18332e] rounded-xl p-4">
+        <div class="w-32 h-32 bg-center bg-cover rounded-lg mb-2" style="background-image: url('/static/Perfumes/chanel_coco_mademoiselle_pakistan.png');"></div>
+        <span class="text-white text-lg font-semibold">Perfumes</span>
+      </div>
+      <div class="flex flex-col items-center bg-[#18332e] rounded-xl p-4">
+        <div class="w-32 h-32 bg-center bg-cover rounded-lg mb-2" style="background-image: url('/static/Watches/casio_gshock_2100_casioak_green.jpg');"></div>
+        <span class="text-white text-lg font-semibold">Watches</span>
+      </div>
+    </div>
+    <h2 class="text-white text-[22px] font-bold leading-tight tracking-[-0.015em] px-4 pb-3 pt-5">New Arrivals</h2>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(158px,1fr))] gap-3 p-4">
+      <div class="flex flex-col gap-3 pb-3">
+        <div
+          class="w-full bg-center bg-no-repeat aspect-square bg-cover rounded-xl"
+          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCMa8csPF8gv3Ts-xADua88NX7oulq6B07q_we9gxshAOGEZMr2-uB2IIW9HtJbH6vh4bLDeMEyW0P8LLiCaPJGw4KSJ1Xb-ZRZ44e3xKyO1apd52vY8iwwkpWFCxn3VD_Jgn7zVfrDxGx96IbTqutqvRFRfJMOvvdACmiY4kohAXtTp_StisMizEtELXpCs8MZSyHFlZw9GVAKnHFZ7F5c2TG4k_iBVsZe6JrspFVLvi_RbF3QzJ7A4nWmwNHxhdJVB5vZ1EAE6LKh");'
+        ></div>
+        <div>
+          <p class="text-white text-base font-medium leading-normal">Midnight Bloom</p>
+          <p class="text-[#92c8be] text-sm font-normal leading-normal">A rich, sensual perfume for evening.</p>
+        </div>
+      </div>
+      <div class="flex flex-col gap-3 pb-3">
+        <div
+          class="w-full bg-center bg-no-repeat aspect-square bg-cover rounded-xl"
+          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCgTB26x0VyTktKyE21QPPOEvi_WSDmQW5LDFDqPLG_fyUfnv7BuAvXgQyu71p9tgfsKxIwrIvW21_8VrMBoPLE3efDZtsfqPWWZxxeT1kmD-j6kcPbwkKOM79BGXUbSLpVljIKbVzsmCUNUppZ-8UI-sRvmjTMuX9cg_0gqZ3uWfC4EXTDgxJrgs_TACO4PSLitccE0VlDTFQfsOXmMrPK1rdlvePLtFsKlvIsmZ0UsLeZqWylkmyBcfrApSWcpXQ8DI9X7lNtRhcJ");'
+        ></div>
+        <div>
+          <p class="text-white text-base font-medium leading-normal">Aqua Chrono</p>
+          <p class="text-[#92c8be] text-sm font-normal leading-normal">Sporty watch with water resistance.</p>
+        </div>
+      </div>
+      <div class="flex flex-col gap-3 pb-3">
+        <div
+          class="w-full bg-center bg-no-repeat aspect-square bg-cover rounded-xl"
+          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuC6z-FBftgwWYe6viPcH2eu4ai5j2FzrpCczuIyRd9amCTHFGb3qtU8rCA-Iq6WM425oG1w71xD_zbnhY2RI8krqVJDfJsLtGflBRAUEj3lWA3_DJJ0fRUsqUyU6vY5_oNBAxmSALqX-an2qImBUWPhAvpQXKwltipNjGh1N9PjeX3F1UNpSp0SW7ss1-Z4Xc75vEVrrYhnKYPN-KnSsJSfvuxFtbFrgIWwV20SLt1se3ECG-HWmUChtJZrObJq5n9NLZxHUhyAXGlP");'
+        ></div>
+        <div>
+          <p class="text-white text-base font-medium leading-normal">Radiant Glow</p>
+          <p class="text-[#92c8be] text-sm font-normal leading-normal">Highlighter palette for a luminous finish.</p>
+        </div>
+      </div>
+    </div>
+    <h2 class="text-white text-[22px] font-bold leading-tight tracking-[-0.015em] px-4 pb-3 pt-5">Promotions</h2>
+    <div class="p-4 @container">
+      <div class="flex flex-col items-stretch justify-start rounded-xl @xl:flex-row @xl:items-start">
+        <div
+          class="w-full bg-center bg-no-repeat aspect-video bg-cover rounded-xl"
+          style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDdzI3NY4s9qs8A4f3ZIR6YuK5OozdsGczJv21iRK-upA80BeGs2cVWf1_QiFtnQqnDFqCFXDvxF4iX9C6Gf-LTiEYwvEs2GyQnJZVzgBHwNV17BkmzD8lOUPBhVVsZ9McTXlLsnTOHO-A9jk-ujX3XyYnMlmeKwCvrKtL3ctoMUWGyOjRtck5rEHLUyz1t93Fj7gGzeD3BjQpQHk5oMhchzeNMmqqAkrMAw5-o1l8It5kHmv2hcwpieK0SidDLxIASmQQXkw7aCizZ");'
+        ></div>
+        <div class="flex w-full min-w-72 grow flex-col items-stretch justify-center gap-1 py-4 @xl:px-4">
+          <p class="text-white text-lg font-bold leading-tight tracking-[-0.015em]">Summer Sale</p>
+          <div class="flex items-end gap-3 justify-between">
+            <p class="text-[#92c8be] text-base font-normal leading-normal">Up to 50% off on selected items. Limited time offer.</p>
+            <button
+              class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-8 px-4 bg-[#10a285] text-white text-sm font-medium leading-normal"
+            >
+              <span class="truncate">Shop Now</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

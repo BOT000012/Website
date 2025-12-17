@@ -1,0 +1,32 @@
+{% extends 'layout.html' %}
+{% block title %}My Wishlist - Luxe E-commerce{% endblock %}
+{% block content %}
+<div class="px-4 md:px-10 lg:px-20 flex flex-1 justify-center py-5">
+  <div class="layout-content-container flex flex-col max-w-5xl w-full flex-1 gap-8">
+    <h2 class="text-white text-3xl font-bold mb-6">My Wishlist</h2>
+    {% if products and products|length > 0 %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        {% for product in products %}
+        <div class="bg-[#1A2D2A] rounded-xl p-4 flex flex-col shadow-lg h-full">
+          <a href="{{ url_for('product_detail', product_id=product.id) }}">
+            <img src="{{ url_for('static', filename=product.image_url1) }}" alt="{{ product.name }}" class="w-full h-full object-cover rounded-lg mb-4 border border-[#244740] bg-[#11221f]">
+          </a>
+          <div class="flex-1 flex flex-col">
+            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="text-white text-lg font-semibold hover:text-[#10a285] mb-2">{{ product.name }}</a>
+            <span class="text-[#10a285] text-xl font-bold mb-2">${{ '%.2f'|format(product.price) }}</span>
+            <form action="{{ url_for('remove_from_wishlist', product_id=product.id) }}" method="post" class="mt-auto">
+              <button type="submit" class="w-full bg-[#244740] text-[#10a285] py-2 px-4 rounded-lg font-bold hover:bg-[#10a285] hover:text-white transition-colors">Remove</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="bg-[#1A2D2A] rounded-xl p-8 shadow-lg text-center">
+        <p class="text-[#92c8be] text-lg mb-4">Your wishlist is currently empty. Why not explore our collections and find something you love?</p>
+        <a href="{{ url_for('home') }}" class="inline-block bg-[#10a285] text-white py-3 px-6 rounded-xl text-base font-bold hover:bg-teal-500 transition-colors">Discover Products</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %} 

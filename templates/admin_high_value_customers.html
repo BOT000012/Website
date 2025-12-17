@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container mx-auto px-4 py-8 bg-[#11221f] rounded-lg shadow-2xl text-white">
+    <h1 class="text-3xl font-semibold mb-6">High-Value Customers</h1>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div id="admin-flash-messages" class="fixed top-4 right-4 z-50 flex flex-col gap-2">
+        {% for category, message in messages %}
+          <div class="relative px-4 py-2 rounded-lg shadow-lg border-2 transition-opacity duration-500
+                      {% if category == 'success' %}bg-[#10a285] border-[#10a285] text-white
+                      {% elif category == 'info' %}bg-[#244740] border-[#10a285] text-[#10a285]
+                      {% elif category == 'danger' %}bg-red-600 border-red-400 text-white
+                      {% else %}bg-[#1a2f2c] border-[#244740] text-white{% endif %}">
+            <span>{{ message }}</span>
+            <button onclick="this.parentElement.style.display='none'" class="absolute top-1 right-2 text-lg font-bold text-white/70 hover:text-white">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+      <script>
+        setTimeout(function() {
+          var el = document.getElementById('admin-flash-messages');
+          if (el) el.style.opacity = 0;
+        }, 4000);
+      </script>
+    {% endif %}
+    {% endwith %}
+
+    {% if high_value_customers %}
+    <div class="bg-[#1A2D2A] shadow-md rounded-lg overflow-hidden">
+        <table class="min-w-full leading-normal text-[#92c8be]">
+            <thead>
+                <tr>
+                    <th class="px-5 py-3 border-b-2 border-gray-700 bg-[#11221f] text-left text-xs font-semibold uppercase tracking-wider">
+                        Username
+                    </th>
+                    <th class="px-5 py-3 border-b-2 border-gray-700 bg-[#11221f] text-left text-xs font-semibold uppercase tracking-wider">
+                        Email
+                    </th>
+                    <th class="px-5 py-3 border-b-2 border-gray-700 bg-[#11221f] text-left text-xs font-semibold uppercase tracking-wider">
+                        Total Spent (USD)
+                    </th>
+                    <th class="px-5 py-3 border-b-2 border-gray-700 bg-[#11221f]"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user, total_spent in high_value_customers %}
+                <tr>
+                    <td class="px-5 py-5 border-b border-gray-700 bg-[#1A2D2A] text-sm">
+                        <p class="text-white whitespace-no-wrap">{{ user.username }}</p>
+                    </td>
+                    <td class="px-5 py-5 border-b border-gray-700 bg-[#1A2D2A] text-sm">
+                        <p class="text-white whitespace-no-wrap">{{ user.email }}</p>
+                    </td>
+                    <td class="px-5 py-5 border-b border-gray-700 bg-[#1A2D2A] text-sm">
+                        <p class="text-white whitespace-no-wrap">${{ "%.2f" | format(total_spent) }}</p>
+                    </td>
+                    <td class="px-5 py-5 border-b border-gray-700 bg-[#1A2D2A] text-sm text-right">
+                        <!-- Add a button to send a specific promotion to this user -->
+                        <form action="{{ url_for('admin_send_hvc_promo', user_id=user.id) }}" method="POST">
+                            <button type="submit" class="bg-[#10a285] hover:bg-[#0e8c6c] text-white font-bold py-1 px-3 rounded focus:outline-none focus:ring-2 focus:ring-[#10a285] focus:ring-opacity-50 text-xs">
+                                Send Promo
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-[#92c8be]">No high-value customers found yet.</p>
+    {% endif %}
+</div>
+{% endblock %} 
