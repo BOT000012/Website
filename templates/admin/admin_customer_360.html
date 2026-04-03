@@ -1,0 +1,512 @@
+{% extends "layout.html" %}
+
+{% block title %}Customer 360° View - {{ customer.username }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-gray-800">Customer 360° View</h1>
+                    <p class="text-muted mb-0">{{ customer.username }} - Complete Profile</p>
+                </div>
+                <div class="btn-group">
+                    <a href="{{ url_for('admin.orders') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Orders
+                    </a>
+                    <button class="btn btn-primary" onclick="window.print()">
+                        <i class="fas fa-print"></i> Print Profile
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Left Sidebar - Customer Info -->
+        <div class="col-lg-4">
+            <!-- Profile Card -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-primary text-white">
+                    <h6 class="m-0 font-weight-bold">Customer Profile</h6>
+                </div>
+                <div class="card-body text-center">
+                    <div class="avatar-circle bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                         style="width: 120px; height: 120px; font-size: 3rem;">
+                        {{ customer.username[0]|upper }}
+                    </div>
+                    <h4 class="mb-1">{{ customer.username }}</h4>
+                    <p class="text-muted mb-2">{{ customer.email }}</p>
+                    <span class="badge badge-info mb-2">Member since {{ customer.created_at.strftime('%B %Y') }}</span>
+                    {% if loyalty_program %}
+                    <br>
+                    <span class="badge badge-{{ 'warning' if loyalty_program.tier == 'bronze' else 'secondary' if loyalty_program.tier == 'silver' else 'warning' if loyalty_program.tier == 'gold' else 'danger' }} mt-1">
+                        {{ loyalty_program.tier|title }} Member
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Quick Stats</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <div class="text-center">
+                                <h4 class="mb-0 text-primary">{{ stats.total_orders }}</h4>
+                                <small class="text-muted">Total Orders</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="text-center">
+                                <h4 class="mb-0 text-success">${{ "%.2f"|format(stats.lifetime_value) }}</h4>
+                                <small class="text-muted">Lifetime Value</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="text-center">
+                                <h4 class="mb-0 text-info">${{ "%.2f"|format(stats.avg_order_value) }}</h4>
+                                <small class="text-muted">Avg Order Value</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="text-center">
+                                <h4 class="mb-0 text-warning">{{ stats.loyalty_points }}</h4>
+                                <small class="text-muted">Loyalty Points</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Contact Information</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Email:</strong><br>{{ customer.email }}</p>
+                    <p><strong>Username:</strong><br>{{ customer.username }}</p>
+                    <p><strong>Member Since:</strong><br>{{ customer.created_at.strftime('%B %d, %Y') }}</p>
+                    {% if customer.last_login %}
+                    <p><strong>Last Login:</strong><br>{{ customer.last_login.strftime('%B %d, %Y %H:%M') }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Risk Score & Segments -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Risk & Segments</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="text-muted small">Risk Score</label>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 15%">
+                                Low Risk (15%)
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-muted small">Segments</label>
+                        {% if customer.segments %}
+                            {% for segment in customer.segments %}
+                            <span class="badge badge-primary mr-1">{{ segment.name }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">No segments assigned</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="col-lg-8">
+            <!-- Tabs Navigation -->
+            <ul class="nav nav-tabs mb-4" id="customerTabs" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" id="orders-tab" data-toggle="tab" href="#orders" role="tab">
+                        <i class="fas fa-shopping-bag"></i> Order History
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="behavior-tab" data-toggle="tab" href="#behavior" role="tab">
+                        <i class="fas fa-chart-line"></i> Behavior
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="reviews-tab" data-toggle="tab" href="#reviews" role="tab">
+                        <i class="fas fa-star"></i> Reviews
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="support-tab" data-toggle="tab" href="#support" role="tab">
+                        <i class="fas fa-headset"></i> Support Tickets
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="loyalty-tab" data-toggle="tab" href="#loyalty" role="tab">
+                        <i class="fas fa-gift"></i> Loyalty
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content" id="customerTabContent">
+                <!-- Order History Tab -->
+                <div class="tab-pane fade show active" id="orders" role="tabpanel">
+                    <div class="card shadow">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Order History (Last 10)</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Order #</th>
+                                            <th>Date</th>
+                                            <th>Total</th>
+                                            <th>Status</th>
+                                            <th>Items</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for order in orders %}
+                                        <tr>
+                                            <td><strong>{{ order.order_number }}</strong></td>
+                                            <td>{{ order.created_at.strftime('%Y-%m-%d') }}</td>
+                                            <td>${{ "%.2f"|format(order.total_amount) }}</td>
+                                            <td>
+                                                <span class="badge badge-{{ 'warning' if order.status == 'pending' else 'info' if order.status == 'processing' else 'primary' if order.status == 'shipped' else 'success' if order.status == 'delivered' else 'danger' }}">
+                                                    {{ order.status|title }}
+                                                </span>
+                                            </td>
+                                            <td>{{ order.items.count() }}</td>
+                                            <td>
+                                                <a href="{{ url_for('admin.order_detail', order_id=order.id) }}" class="btn btn-sm btn-info">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% if orders|length < stats.total_orders %}
+                            <div class="text-center mt-3">
+                                <a href="{{ url_for('admin.orders', search=customer.email) }}" class="btn btn-outline-primary">
+                                    View All {{ stats.total_orders }} Orders
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Behavior Tab -->
+                <div class="tab-pane fade" id="behavior" role="tabpanel">
+                    <div class="row">
+                        <!-- Recently Viewed -->
+                        <div class="col-md-6 mb-4">
+                            <div class="card shadow h-100">
+                                <div class="card-header py-3">
+                                    <h6 class="m-0 font-weight-bold text-primary">Recently Viewed Products</h6>
+                                </div>
+                                <div class="card-body">
+                                    {% if recently_viewed %}
+                                    <ul class="list-group list-group-flush">
+                                        {% for item in recently_viewed[:5] %}
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <strong>{{ item.product.name }}</strong>
+                                                <br><small class="text-muted">{{ item.timestamp.strftime('%b %d, %Y') }}</small>
+                                            </div>
+                                            <a href="{{ url_for('main.product_detail', product_id=item.product.id) }}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-external-link-alt"></i>
+                                            </a>
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                    {% else %}
+                                    <p class="text-muted text-center">No recent views</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Wishlist -->
+                        <div class="col-md-6 mb-4">
+                            <div class="card shadow h-100">
+                                <div class="card-header py-3">
+                                    <h6 class="m-0 font-weight-bold text-primary">Wishlist Items</h6>
+                                </div>
+                                <div class="card-body">
+                                    {% if wishlist_items %}
+                                    <ul class="list-group list-group-flush">
+                                        {% for item in wishlist_items[:5] %}
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <strong>{{ item.product.name }}</strong>
+                                                <br><small class="text-muted">${{ "%.2f"|format(item.product.price) }}</small>
+                                            </div>
+                                            <span class="badge badge-{{ 'success' if item.product.stock > 0 else 'danger' }}">
+                                                {{ 'In Stock' if item.product.stock > 0 else 'Out of Stock' }}
+                                            </span>
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                    {% else %}
+                                    <p class="text-muted text-center">No wishlist items</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cart -->
+                        <div class="col-md-6 mb-4">
+                            <div class="card shadow h-100">
+                                <div class="card-header py-3">
+                                    <h6 class="m-0 font-weight-bold text-primary">Active Cart</h6>
+                                </div>
+                                <div class="card-body">
+                                    {% if cart_items %}
+                                    <ul class="list-group list-group-flush">
+                                        {% for item in cart_items %}
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <strong>{{ item.product.name }}</strong>
+                                                <br><small class="text-muted">Qty: {{ item.quantity }}</small>
+                                            </div>
+                                            <strong>${{ "%.2f"|format(item.product.price * item.quantity) }}</strong>
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                    <div class="mt-3 text-right">
+                                        <strong>Cart Total: ${{ "%.2f"|format(cart_total) }}</strong>
+                                    </div>
+                                    {% else %}
+                                    <p class="text-muted text-center">Cart is empty</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Purchase Predictions -->
+                        <div class="col-md-6 mb-4">
+                            <div class="card shadow h-100">
+                                <div class="card-header py-3">
+                                    <h6 class="m-0 font-weight-bold text-primary">AI Insights</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="text-muted small">Predicted Next Purchase</label>
+                                        <p class="mb-1"><strong>Within 14 days</strong></p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="text-muted small">Preferred Categories</label>
+                                        <div>
+                                            {% for cat in preferred_categories %}
+                                            <span class="badge badge-info mr-1">{{ cat }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="text-muted small">Purchase Frequency</label>
+                                        <p class="mb-1"><strong>{{ purchase_frequency }}</strong></p>
+                                    </div>
+                                    <div>
+                                        <label class="text-muted small">Churn Risk</label>
+                                        <p class="mb-1"><span class="badge badge-success">Low</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reviews Tab -->
+                <div class="tab-pane fade" id="reviews" role="tabpanel">
+                    <div class="card shadow">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Product Reviews</h6>
+                        </div>
+                        <div class="card-body">
+                            {% if reviews %}
+                            {% for review in reviews %}
+                            <div class="border-bottom pb-3 mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <strong>{{ review.product.name }}</strong>
+                                        <div class="text-warning">
+                                            {% for i in range(review.rating) %}<i class="fas fa-star"></i>{% endfor %}
+                                            {% for i in range(5 - review.rating) %}<i class="far fa-star"></i>{% endfor %}
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">{{ review.created_at.strftime('%b %d, %Y') }}</small>
+                                </div>
+                                {% if review.comment %}
+                                <p class="mt-2 mb-0">{{ review.comment }}</p>
+                                {% endif %}
+                                <div class="mt-2">
+                                    <a href="{{ url_for('main.product_detail', product_id=review.product.id) }}" class="btn btn-sm btn-outline-primary">
+                                        View Product
+                                    </a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <p class="text-muted text-center">No reviews written yet</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Support Tickets Tab -->
+                <div class="tab-pane fade" id="support" role="tabpanel">
+                    <div class="card shadow">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Support Tickets</h6>
+                        </div>
+                        <div class="card-body">
+                            {% if tickets %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Ticket #</th>
+                                            <th>Subject</th>
+                                            <th>Status</th>
+                                            <th>Priority</th>
+                                            <th>Created</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for ticket in tickets %}
+                                        <tr>
+                                            <td><strong>{{ ticket.ticket_number }}</strong></td>
+                                            <td>{{ ticket.subject }}</td>
+                                            <td>
+                                                <span class="badge badge-{{ 'success' if ticket.status == 'resolved' else 'info' if ticket.status == 'in_progress' else 'warning' if ticket.status == 'open' else 'secondary' }}">
+                                                    {{ ticket.status|title }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-{{ 'danger' if ticket.priority == 'urgent' else 'warning' if ticket.priority == 'high' else 'info' if ticket.priority == 'medium' else 'secondary' }}">
+                                                    {{ ticket.priority|title }}
+                                                </span>
+                                            </td>
+                                            <td>{{ ticket.created_at.strftime('%Y-%m-%d') }}</td>
+                                            <td>
+                                                <a href="#" class="btn btn-sm btn-info">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p class="text-muted text-center">No support tickets</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loyalty Tab -->
+                <div class="tab-pane fade" id="loyalty" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="card shadow">
+                                <div class="card-header py-3 bg-warning text-dark">
+                                    <h6 class="m-0 font-weight-bold">Loyalty Program Status</h6>
+                                </div>
+                                <div class="card-body text-center">
+                                    {% if loyalty_program %}
+                                    <div class="mb-3">
+                                        <span class="badge badge-{{ 'warning' if loyalty_program.tier == 'bronze' else 'secondary' if loyalty_program.tier == 'silver' else 'warning' if loyalty_program.tier == 'gold' else 'danger' }}" style="font-size: 1.5rem; padding: 0.5em 1em;">
+                                            {{ loyalty_program.tier|title }}
+                                        </span>
+                                    </div>
+                                    <h2 class="mb-1">{{ loyalty_program.points_balance }} Points</h2>
+                                    <p class="text-muted">Available Balance</p>
+                                    <hr>
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <h5 class="text-success">{{ loyalty_program.total_points_earned }}</h5>
+                                            <small class="text-muted">Total Earned</small>
+                                        </div>
+                                        <div class="col-6">
+                                            <h5 class="text-danger">{{ loyalty_program.total_points_redeemed }}</h5>
+                                            <small class="text-muted">Total Redeemed</small>
+                                        </div>
+                                    </div>
+                                    <p class="mt-3 text-muted">
+                                        Member since {{ loyalty_program.member_since.strftime('%B %Y') }}
+                                    </p>
+                                    {% else %}
+                                    <p class="text-muted">Not enrolled in loyalty program</p>
+                                    <button class="btn btn-primary">Enroll Now</button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <div class="card shadow">
+                                <div class="card-header py-3">
+                                    <h6 class="m-0 font-weight-bold text-primary">Recent Transactions</h6>
+                                </div>
+                                <div class="card-body">
+                                    {% if loyalty_transactions %}
+                                    <ul class="list-group list-group-flush">
+                                        {% for transaction in loyalty_transactions[:10] %}
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <strong>{{ transaction.description or transaction.transaction_type|title }}</strong>
+                                                <br><small class="text-muted">{{ transaction.created_at.strftime('%b %d, %Y') }}</small>
+                                            </div>
+                                            <span class="badge badge-{{ 'success' if transaction.transaction_type == 'earn' else 'danger' }}">
+                                                {{ '+' if transaction.transaction_type == 'earn' else '' }}{{ transaction.points }} pts
+                                            </span>
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                    {% else %}
+                                    <p class="text-muted text-center">No transactions yet</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.nav-tabs .nav-link {
+    color: #495057;
+}
+.nav-tabs .nav-link.active {
+    color: #4e73df;
+    font-weight: bold;
+}
+.tab-content {
+    background: #fff;
+    padding: 20px;
+    border-radius: 0.35rem;
+}
+</style>
+{% endblock %}

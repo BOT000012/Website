@@ -1,0 +1,418 @@
+{% extends "layout.html" %}
+
+{% block title %}Order {{ order.order_number }} - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header with Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-gray-800">Order {{ order.order_number }}</h1>
+                    <p class="text-muted mb-0">Created: {{ order.created_at.strftime('%B %d, %Y at %H:%M') }}</p>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="window.print()">
+                        <i class="fas fa-print"></i> Print Invoice
+                    </button>
+                    <a href="{{ url_for('admin.orders') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Orders
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Order Status Timeline -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Order Status</h6>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item {% if order.created_at %}completed{% endif %}">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <h5>Order Placed</h5>
+                                <p class="text-muted">{{ order.created_at.strftime('%B %d, %Y %H:%M') }}</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item {% if order.status in ['processing', 'shipped', 'delivered'] %}completed{% endif %}">
+                            <div class="timeline-marker bg-info"></div>
+                            <div class="timeline-content">
+                                <h5>Processing</h5>
+                                {% if order.status != 'pending' %}
+                                <p class="text-muted">Order is being prepared</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="timeline-item {% if order.status in ['shipped', 'delivered'] %}completed{% endif %}">
+                            <div class="timeline-marker bg-warning"></div>
+                            <div class="timeline-content">
+                                <h5>Shipped</h5>
+                                {% if order.tracking_number %}
+                                <p class="text-muted">Tracking: <strong>{{ order.tracking_number }}</strong></p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="timeline-item {% if order.status == 'delivered' %}completed{% endif %}">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <h5>Delivered</h5>
+                                {% if order.status == 'delivered' %}
+                                <p class="text-muted">Order successfully delivered</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button class="btn btn-primary" data-toggle="modal" data-target="#updateStatusModal">
+                            <i class="fas fa-edit"></i> Update Status
+                        </button>
+                        {% if order.payment_status != 'refunded' %}
+                        <button class="btn btn-danger" onclick="processRefund({{ order.id }})">
+                            <i class="fas fa-undo"></i> Process Refund
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Items -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Order Items</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>SKU</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.items %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="{{ item.product.image_url or '/static/placeholder.png' }}" 
+                                                 alt="{{ item.product.name }}" 
+                                                 style="width: 60px; height: 60px; object-fit: cover;" 
+                                                 class="mr-3 rounded">
+                                            <div>
+                                                <strong>{{ item.product.name }}</strong>
+                                                <br><small class="text-muted">{{ item.product.category }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ item.product.id }}</td>
+                                    <td>${{ "%.2f"|format(item.price_at_purchase) }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>${{ "%.2f"|format(item.price_at_purchase * item.quantity) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="4" class="text-right"><strong>Subtotal:</strong></td>
+                                    <td><strong>${{ "%.2f"|format(order.total_amount) }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="4" class="text-right"><strong>Shipping:</strong></td>
+                                    <td>$0.00</td>
+                                </tr>
+                                <tr class="table-primary">
+                                    <td colspan="4" class="text-right"><strong>Total:</strong></td>
+                                    <td><strong>${{ "%.2f"|format(order.total_amount) }}</strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer 360 View Section -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">Customer 360° View</h6>
+                    <a href="{{ url_for('admin.customer_360', user_id=order.user.id) }}" class="btn btn-sm btn-primary">
+                        Full Profile <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-center mb-3">
+                                <div class="avatar-circle bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
+                                     style="width: 80px; height: 80px; font-size: 2rem;">
+                                    {{ order.user.username[0]|upper }}
+                                </div>
+                                <h5>{{ order.user.username }}</h5>
+                                <p class="text-muted">{{ order.user.email }}</p>
+                                <span class="badge badge-info">Member since {{ order.user.created_at.strftime('%B %Y') }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h6 class="text-muted">Total Orders</h6>
+                                            <h3>{{ customer_stats.total_orders }}</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h6 class="text-muted">Lifetime Value</h6>
+                                            <h3>${{ "%.2f"|format(customer_stats.lifetime_value) }}</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h6 class="text-muted">Avg Order Value</h6>
+                                            <h3>${{ "%.2f"|format(customer_stats.avg_order_value) }}</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <div class="card bg-light">
+                                        <div class="card-body text-center">
+                                            <h6 class="text-muted">Loyalty Points</h6>
+                                            <h3>{{ customer_stats.loyalty_points }}</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Order Summary -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Order Summary</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="text-muted small">Order Status</label>
+                        <span class="badge badge-{{ 'warning' if order.status == 'pending' else 'info' if order.status == 'processing' else 'primary' if order.status == 'shipped' else 'success' if order.status == 'delivered' else 'danger' }} badge-lg">
+                            {{ order.status|title }}
+                        </span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small">Payment Status</label>
+                        <span class="badge badge-{{ 'warning' if order.payment_status == 'pending' else 'success' if order.payment_status == 'paid' else 'danger' if order.payment_status == 'failed' else 'secondary' }} badge-lg">
+                            {{ order.payment_status|title }}
+                        </span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small">Payment Method</label>
+                        <p class="mb-0"><strong>{{ order.payment_method|title }}</strong></p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-muted small">Total Amount</label>
+                        <p class="mb-0 text-success"><strong>${{ "%.2f"|format(order.total_amount) }}</strong></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shipping Address -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Shipping Address</h6>
+                </div>
+                <div class="card-body">
+                    <p>{{ order.shipping_address or 'No shipping address provided' }}</p>
+                </div>
+            </div>
+
+            <!-- Billing Address -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Billing Address</h6>
+                </div>
+                <div class="card-body">
+                    <p>{{ order.billing_address or 'Same as shipping address' }}</p>
+                </div>
+            </div>
+
+            <!-- Notes & Tracking -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Notes & Tracking</h6>
+                </div>
+                <div class="card-body">
+                    {% if order.tracking_number %}
+                    <div class="mb-3">
+                        <label class="text-muted small">Tracking Number</label>
+                        <p class="mb-0"><strong>{{ order.tracking_number }}</strong></p>
+                        <a href="#" class="text-primary small">Track Package</a>
+                    </div>
+                    {% endif %}
+                    {% if order.notes %}
+                    <div>
+                        <label class="text-muted small">Order Notes</label>
+                        <p class="mb-0">{{ order.notes }}</p>
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">No notes added</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Activity Log</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <small class="text-muted">{{ order.created_at.strftime('%b %d, %Y %H:%M') }}</small><br>
+                            Order placed by {{ order.user.username }}
+                        </li>
+                        {% if order.updated_at %}
+                        <li class="mb-2">
+                            <small class="text-muted">{{ order.updated_at.strftime('%b %d, %Y %H:%M') }}</small><br>
+                            Order last updated
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Update Status Modal -->
+<div class="modal fade" id="updateStatusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Update Order Status</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="updateStatusForm">
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="updateStatus" class="form-control">
+                            <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="processing" {% if order.status == 'processing' %}selected{% endif %}>Processing</option>
+                            <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>Shipped</option>
+                            <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>Delivered</option>
+                            <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tracking Number</label>
+                        <input type="text" id="updateTracking" class="form-control" value="{{ order.tracking_number or '' }}" placeholder="Enter tracking number">
+                    </div>
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <textarea id="updateNotes" class="form-control" rows="3">{{ order.notes or '' }}</textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="submitStatusUpdate()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding: 20px 0;
+}
+.timeline-item {
+    position: relative;
+    padding-left: 50px;
+    margin-bottom: 30px;
+}
+.timeline-marker {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #ddd;
+}
+.timeline-item.completed .timeline-marker {
+    background: #4e73df;
+}
+.timeline-content {
+    padding-top: 5px;
+}
+.badge-lg {
+    padding: 0.5em 1em;
+    font-size: 1rem;
+}
+</style>
+
+<script>
+function submitStatusUpdate() {
+    const status = document.getElementById('updateStatus').value;
+    const tracking = document.getElementById('updateTracking').value;
+    const notes = document.getElementById('updateNotes').value;
+    
+    fetch(`/admin/orders/{{ order.id }}/update-status`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ status, tracking_number: tracking, notes })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error updating order: ' + data.error);
+        }
+    });
+}
+
+function processRefund(orderId) {
+    if (confirm('Are you sure you want to process a refund for this order?')) {
+        fetch(`/admin/orders/${orderId}/refund`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Refund processed successfully');
+                location.reload();
+            } else {
+                alert('Error processing refund: ' + data.error);
+            }
+        });
+    }
+}
+</script>
+{% endblock %}
